@@ -1,0 +1,39 @@
+---
+import MainLayout from "@layouts/MainLayout/index.astro";
+import Landing from "./_components/Landing.astro";
+import ShowReel from "./_components/ShowReel.astro";
+import Description from "./_components/Description.astro";
+// import Products from "./_components/Products.astro";
+// import ProductDetail from "./_components/ProductDetail.astro";
+// import ProductsV2 from "./_components/ProductsV2.astro";
+// import ProductsV3 from "./_components/ProductsV3.astro";
+// import ProductsV4 from "./_components/ProductsV4.astro";
+import ProductV5 from "./_components/ProductV5.astro";
+import { getProductsPage } from "@api/pages";
+// import { products } from "@api/masters";
+import CTABanner from "@components/CTABanner.astro";
+import Insights from "@pages/home/_components/Insights.astro";
+// const { title = "products" } = Astro.props;
+
+const data = await getProductsPage();
+// const productsData = await products.getAll();
+
+
+---
+
+<MainLayout title={data.SEO.title} description={data.SEO.description}>
+
+  <Landing data={data.hero} />
+  <ShowReel data={data.showreel} />
+  <Description data={data.content} />
+  <!-- <Products /> -->
+  <!-- <ProductsV2 /> -->
+  <!-- <ProductsV3  data={data.productsList}/> -->
+   <!-- <ProductsV4  data={data.productsList}/> -->
+    <ProductV5 data={data.productsList} />
+     
+  <CTABanner />
+  <!-- <ProductDetail /> -->
+  <Insights />
+
+</MainLayout>

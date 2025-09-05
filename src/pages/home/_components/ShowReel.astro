@@ -1,0 +1,113 @@
+---
+import SectionHeading from "@components/SectionHeading.astro";
+import type { IHomePageShowreel } from "@api/pages/types";
+import { getMediaUrl } from "@utils/index";
+
+interface Props {
+  data: IHomePageShowreel;
+}
+
+const { data }: Props = Astro.props;
+
+---
+
+<div class="flex w-full h-[450px] lg:h-screen relative">
+  <div
+    class="absolute top-0 left-0 w-full h-full bg-black/70 z-10 flex flex-col justify-center items-center gap-6"
+  >
+    <!-- <button
+      id="playPauseBtn"
+      class="w-16 h-16 rounded-full border-2 border-white flex items-center justify-center text-white hover:bg-white/20 hover:text-black transition-all duration-300"
+      aria-label="Play/Pause video"
+    >
+      <svg id="playIcon" class="w-6 h-6 ml-1" fill="currentColor" viewBox="0 0 24 24">
+        <path d="M8 5v14l11-7z"/>
+      </svg>
+      <svg id="pauseIcon" class="w-6 h-6 hidden" fill="currentColor" viewBox="0 0 24 24">
+        <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+      </svg>
+    </button> -->
+    
+    <div id="playTrigger" class="cursor-pointer select-none">
+      <SectionHeading class="text-white">{data.title}</SectionHeading>
+    </div>
+  </div>
+
+  <video
+    id="showreelVideo"
+    preload="none"
+    class="w-full h-full object-cover"      
+    muted
+    loop
+    playsinline
+    poster=""
+  >
+    <source src={getMediaUrl(data.video)} />
+  </video>
+</div>
+
+<!-- Popover Modal -->
+<div id="showreelModal" class="fixed inset-0 z-30 hidden bg-black/90 backdrop-blur-sm">
+  <button
+    id="showreelClose"
+    aria-label="Close video"
+    class="absolute top-6 right-6 w-10 h-10 rounded-full bg-white/90 text-black flex items-center justify-center shadow hover:bg-white focus:outline-none focus:ring-2 focus:ring-white/80"
+  >
+    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M18.3 5.71 12 12l6.3 6.29-1.41 1.42L10.59 13.4 4.29 19.71 2.88 18.3 9.17 12 2.88 5.71 4.29 4.29 10.59 10.6 16.89 4.29z"/>
+    </svg>
+  </button>
+
+  <div class="w-full h-full flex items-center justify-center p-6">
+    <div class="w-full max-w-5xl">
+      <div class="relative w-full pt-[56.25%] bg-black rounded-lg overflow-hidden shadow-2xl">
+        <video
+          id="showreelModalVideo"
+          class="absolute inset-0 w-full h-full object-contain bg-black"
+          controls
+          playsinline
+        >
+          <source src={getMediaUrl(data.video)} />
+          
+        </video>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const video = document.getElementById('showreelVideo') as HTMLVideoElement;
+  const playPauseBtn = document.getElementById('playTrigger') as HTMLElement;
+  const modal = document.getElementById('showreelModal') as HTMLDivElement;
+  const modalClose = document.getElementById('showreelClose') as HTMLButtonElement;
+  const modalVideo = document.getElementById('showreelModalVideo') as HTMLVideoElement;
+
+  if (video && playPauseBtn && modal && modalClose && modalVideo) {
+    // Open modal and play in popover (triggered by heading text)
+    playPauseBtn.addEventListener('click', async () => {
+      modal.classList.remove('hidden');
+      try { await modalVideo.play(); } catch {}
+      try { video.pause(); } catch {}
+    });
+
+    const closeModal = () => {
+      modal.classList.add('hidden');
+      try { modalVideo.pause(); } catch {}
+    };
+
+    modalClose.addEventListener('click', closeModal);
+    
+    // Backdrop click closes if clicking on backdrop, not the player area
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) {
+        closeModal();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+        closeModal();
+      }
+    });
+  }
+</script>

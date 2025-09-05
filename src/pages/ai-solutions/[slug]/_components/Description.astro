@@ -1,0 +1,85 @@
+---
+import { getMediaUrl } from "@utils/index";
+import type { IAiModel } from "@api/masters/types";
+import { RichText } from "@components/RichText";
+
+interface Props {
+  data: IAiModel;
+}
+
+const { data } = Astro.props as Props;
+const contentDetails = data.content ? data.content.contentDetails : "";
+---
+
+<div class="container mx-auto flex flex-col lg:py-40 py-10">
+  <div class="grid grid-cols-10 items-start gap-8">
+    <div class="col-span-12 lg:col-span-6 flex flex-col gap-8">
+      <h3
+        id="sd_title"
+        class="text-4xl lg:text-6xl leading-tight font-light "
+      >
+        {data.content?.contentTagline}
+      </h3>
+
+      <span
+        id="sd_description"
+        class="text-xl lg:text-2xl font-light leading-relaxed"
+      >
+        <RichText data={contentDetails} />
+      </span>
+    </div>
+
+    <div class="col-span-12 lg:col-span-4 lg:col-start-8 mt-4 lg:mt-0">
+      {data.content?.contentImage && (
+        <img
+          src={getMediaUrl(data.content.contentImage)}
+          alt={data.content.contentTagline || data.title}
+          class="w-full h-auto object-cover"
+          loading="lazy"
+        />
+      )}
+    </div>
+  </div>
+</div>
+ <script>
+  import gsap from "gsap";
+  import { ScrollTrigger } from "gsap/ScrollTrigger";
+  import { SplitText } from "gsap/SplitText";
+
+  gsap.registerPlugin(ScrollTrigger, SplitText);
+
+  window.addEventListener("load", () => document.fonts.ready.then(animate));
+
+  function animate() {
+    const titleSplit = new SplitText("#sd_title", { type: "words" });
+
+    gsap.from(titleSplit.words, {
+      opacity: 0,
+      duration: 0.3,
+      transform: "scale(1.2 , 1.2)",
+      ease: "power1.out",
+      filter: "blur(10px)",
+      stagger: 0.05,
+      scrollTrigger: {
+        trigger: "#sd_title",
+        start: "top 70%",
+      },
+    });
+
+    const descriptionSplit = new SplitText("#sd_description", {
+      type: "words",
+    });
+
+    gsap.from(descriptionSplit.words, {
+      opacity: 0.2,
+      ease: "none",
+      stagger: 0.05,
+      scrollTrigger: {
+        trigger: "#sd_description",
+        start: "top 70%",
+        end: "bottom 50%",
+        scrub: true,
+      },
+    });
+  }
+</script> 

@@ -1,0 +1,644 @@
+---
+import Button from "@components/Button/index.astro";
+import type { IProduct } from "@api/masters/types";
+import { getMediaUrl } from "@utils/index";
+import { RichText } from "@components/RichText";
+
+const { data } = Astro.props as { data: IProduct[] };
+---
+  
+<section class="w-full bg-white ">
+  {!data || data.length === 0 ? (
+    <div class="container mx-auto px-8 py-16 text-center">
+      <p class="text-gray-500">No products available</p>
+    </div>
+  ) : (
+    data.map((product: IProduct, index: number) => (
+    <div
+      class="product-section bg-white lg:transition-all lg:duration-800 last:border-b-0 border-b border-gray-300 lg:bg-white"
+      data-product-index={index}
+      data-bg-color={product.bgColor}
+      data-text-color={product.textColor}
+      style={{
+        backgroundColor: "white",
+        color: "black",
+      }}
+    >
+      <div class="container mx-auto px-8 py-16 product-content">
+        <div class="flex flex-col lg:flex-row justify-between gap-10 lg:gap-28 items-start ">
+          <div class="flex-1 ">
+            <h2 class="text-5xl lg:text-6xl text-black lg:text-black product-title lg:transition-colors lg:duration-800">
+               {product.name} <sup class="text-lg lg:text-xl align-super text-gray-500 lg:text-gray-500 ml-4 product-number lg:transition-colors lg:duration-800">{String(index + 1).padStart(2, '0')}</sup>
+            </h2>
+            <a href={product.cta?.link} target="_blank">
+            <Button
+              class={` mt-5  see-more-btn opacity-0 lg:transition-opacity lg:duration-800 hidden lg:inline-flex text-black border-black hover:bg-black hover:text-white`}
+            >
+              SEE MORE
+            </Button>
+          </a>
+          </div>
+
+          <div class="flex-1 flex flex-col items-start lg:justify-end">
+            <p class="text-lg text-gray-700 lg:text-gray-700 leading-relaxed product-description lg:transition-colors lg:duration-800 lg:ml-10">{product.shortDescription}</p>
+            <a href={product.cta?.link} target="_blank">
+            <Button
+             class={` mt-5  see-more-btn opacity-0 lg:transition-opacity lg:duration-800 lg:hidden text-black border-black hover:bg-black hover:text-white`}
+            >
+              SEE MORE
+            </Button>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="product-detail overflow-hidden ">
+        <div class="container mx-auto px-8 pb-16">
+          <div class="grid grid-cols-1 lg:grid-cols-5 gap-12 items-start">
+            <div class="lg:col-span-3">
+              <div class="sticky top-8">
+                <img
+                  src={getMediaUrl(product.images && product.images[0]) || "/placeholder.svg"}
+                  alt={product.name}
+                  class="h-96 lg:h-[450px] object-cover w-full"
+                />
+              </div>
+            </div>
+            <div class="lg:col-span-2">
+              <div class="space-y-13">
+                {(product.accordionSection?.sections || []).map((section: { title?: string; content?: any }) => (
+                  <div class="accordion-item border-b border-white/20  ">
+                    <button class="accordion-trigger flex items-center justify-between w-full text-left cursor-pointer group border-b border-black lg:border-black pb-5 product-accordion-trigger lg:transition-colors lg:duration-800">
+                      <span
+                        class="text-lg lg:text-xl text-black lg:text-black group-hover:opacity-80 transition-opacity product-feature-text"
+                      >
+                        {section.title}
+                      </span>
+                      <div
+                        class="w-6 h-6 text-black lg:text-black transition-transform duration-300 group-hover:scale-110 product-accordion-icon"
+                      >
+                        <svg viewBox="0 0 24 24" fill="none" class="w-full h-full">
+                          <line x1="4" y1="12" x2="20" y2="12" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                          <line class="v-line transition-transform duration-300" x1="12" y1="4" x2="12" y2="20" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                        </svg>
+                      </div>
+                    </button>
+                    <div class="accordion-content overflow-hidden h-0">
+                      <div class="pb-4 pt-5 text-base text-black lg:text-black opacity-90 product-accordion-content lg:transition-colors lg:duration-800">
+                        {section.content ? <RichText data={section.content} /> : null}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  ))
+  )}
+</section>
+
+<script>
+  if (window.innerWidth > 1024) {
+    document.addEventListener('DOMContentLoaded', async () => {
+      try {
+        const { gsap } = await import('gsap');
+        const { ScrollTrigger } = await import('gsap/ScrollTrigger');
+        
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Global defaults for smoother, conflict-free tweens
+        gsap.defaults({ overwrite: "auto", duration: 0.6, ease: "power1.out" });
+        // ScrollTrigger.defaults({ markers: false, fastScrollEnd: true });
+
+        // Wait for everything to load
+        const initializeAnimations = () => {
+          const productDetails = gsap.utils.toArray('.product-detail') as HTMLElement[];
+          
+          if (productDetails.length === 0) {
+            return;
+          }
+
+          productDetails.forEach((detail, index) => {
+            gsap.set(detail, {
+              height: 0,
+              overflow: 'hidden',
+              opacity: 0,
+              willChange: 'height, opacity'
+            });
+          });
+
+          const applyColors = (productSection: HTMLElement, textColor: string, bgColor: string, animate = true) => {
+            const duration = animate ? 0.6 : 0;
+            
+            // Background color transition
+            if (bgColor) {
+              gsap.to(productSection, {
+                backgroundColor: bgColor,
+                duration: Math.min(duration, 0.5),
+                ease: "power1.out",
+                willChange: 'background-color'
+              });
+            }
+            
+            // Text elements with staggered animation
+            const elements = {
+              title: productSection.querySelector('.product-title'),
+              number: productSection.querySelector('.product-number'),
+              description: productSection.querySelector('.product-description'),
+              accordionTriggers: productSection.querySelectorAll('.accordion-trigger'),
+              featureTexts: productSection.querySelectorAll('.product-feature-text'),
+              accordionIcons: productSection.querySelectorAll('.product-accordion-icon'),
+              accordionContents: productSection.querySelectorAll('.product-accordion-content'),
+              seeMoreBtns: productSection.querySelectorAll('.see-more-btn')
+            };
+            
+            if (textColor && animate) {
+              // Animate color changes with slight stagger
+              const colorTargets = [elements.title, elements.number, elements.description];
+              gsap.to(colorTargets.filter(Boolean), {
+                color: textColor,
+                duration: 0.35,
+                stagger: 0.08,
+                ease: "power1.out",
+                willChange: 'color'
+              });
+              
+              // Animate other elements
+              elements.accordionTriggers.forEach((trigger, i) => {
+                if (trigger instanceof HTMLElement) {
+                  gsap.to(trigger, {
+                    color: textColor,
+                    borderColor: textColor,
+                    duration: 0.3,
+                    delay: i * 0.01,
+                    ease: "power1.out",
+                    willChange: 'color, border-color'
+                  });
+                }
+              });
+              
+              elements.featureTexts.forEach((text, i) => {
+                if (text instanceof HTMLElement) {
+                  gsap.to(text, {
+                    color: textColor,
+                    duration: 0.3,
+                    delay: i * 0.01,
+                    ease: "power1.out",
+                    willChange: 'color'
+                  });
+                }
+              });
+              
+              elements.accordionIcons.forEach((icon, i) => {
+                if (icon instanceof HTMLElement) {
+                  gsap.to(icon, {
+                    color: textColor,
+                    duration: 0.3,
+                    delay: i * 0.01,
+                    ease: "power1.out",
+                    willChange: 'color'
+                  });
+                }
+              });
+              
+              elements.accordionContents.forEach((content, i) => {
+                if (content instanceof HTMLElement) {
+                  gsap.to(content, {
+                    color: textColor,
+                    duration: 0.3,
+                    delay: i * 0.01,
+                    ease: "power1.out",
+                    willChange: 'color'
+                  });
+                }
+              });
+            } else if (textColor) {
+              // Instant color application for non-animated cases
+              if (elements.title) (elements.title as HTMLElement).style.color = textColor;
+              if (elements.number) (elements.number as HTMLElement).style.color = textColor;
+              if (elements.description) (elements.description as HTMLElement).style.color = textColor;
+              
+              elements.accordionTriggers.forEach(trigger => {
+                if (trigger instanceof HTMLElement) {
+                  trigger.style.color = textColor;
+                  trigger.style.borderColor = textColor;
+                }
+              });
+              
+              elements.featureTexts.forEach(text => {
+                if (text instanceof HTMLElement) text.style.color = textColor;
+              });
+              
+              elements.accordionIcons.forEach(icon => {
+                if (icon instanceof HTMLElement) icon.style.color = textColor;
+              });
+              
+              elements.accordionContents.forEach(content => {
+                if (content instanceof HTMLElement) content.style.color = textColor;
+              });
+            }
+            
+            elements.seeMoreBtns.forEach((btn, i) => {
+              if (animate) {
+                gsap.to(btn, {
+                  opacity: 1,
+                  duration: 0.35,
+                  delay: 0.2 + (i * 0.05),
+                  ease: "power1.out",
+                  willChange: 'opacity'
+                });
+              } else {
+                btn.classList.remove('opacity-0');
+                btn.classList.add('opacity-100');
+              }
+              
+              if (textColor && btn instanceof HTMLElement) {
+                if (animate) {
+                  gsap.to(btn, {
+                    color: textColor,
+                    borderColor: textColor,
+                    duration: 0.3,
+                    delay: 0.15,
+                    ease: "power1.out",
+                    willChange: 'color, border-color'
+                  });
+                } else {
+                  btn.style.color = textColor;
+                  btn.style.borderColor = textColor;
+                }
+                
+                // Enhanced hover effects
+                btn.addEventListener('mouseenter', () => {
+                  gsap.to(btn, {
+                    backgroundColor: 'white',
+                    color: 'black',
+                    duration: 0.18,
+                    ease: "power1.out",
+                    willChange: 'background-color, color'
+                  });
+                });
+                
+                btn.addEventListener('mouseleave', () => {
+                  gsap.to(btn, {
+                    backgroundColor: 'transparent',
+                    color: textColor,
+                    duration: 0.18,
+                    ease: "power1.out",
+                    willChange: 'background-color, color'
+                  });
+                });
+              }
+            });
+          };
+
+          const resetColors = (productSection: HTMLElement, animate = true) => {
+            const duration = animate ? 0.4 : 0;
+            
+            if (animate) {
+              gsap.to(productSection, {
+                backgroundColor: 'white',
+                duration: duration,
+                ease: "power2.in"
+              });
+            } else {
+              productSection.style.backgroundColor = 'white';
+            }
+            
+            const elements = {
+              title: productSection.querySelector('.product-title'),
+              number: productSection.querySelector('.product-number'),
+              description: productSection.querySelector('.product-description'),
+              accordionTriggers: productSection.querySelectorAll('.accordion-trigger'),
+              featureTexts: productSection.querySelectorAll('.product-feature-text'),
+              accordionIcons: productSection.querySelectorAll('.product-accordion-icon'),
+              accordionContents: productSection.querySelectorAll('.product-accordion-content'),
+              seeMoreBtns: productSection.querySelectorAll('.see-more-btn')
+            };
+            
+            if (animate) {
+              // Animate back to default colors
+              const colorTargets = [elements.title, elements.number, elements.description];
+              gsap.to(colorTargets.filter(Boolean), {
+                color: '',
+                duration: 0.25,
+                stagger: 0.06,
+                ease: "power1.in",
+                willChange: 'color'
+              });
+              
+              elements.accordionTriggers.forEach((trigger, i) => {
+                if (trigger instanceof HTMLElement) {
+                  gsap.to(trigger, {
+                    color: '',
+                    borderColor: '',
+                    duration: 0.25,
+                    delay: i * 0.01,
+                    ease: "power1.in",
+                    willChange: 'color, border-color'
+                  });
+                }
+              });
+              
+              elements.featureTexts.forEach((text, i) => {
+                if (text instanceof HTMLElement) {
+                  gsap.to(text, {
+                    color: '',
+                    duration: 0.25,
+                    delay: i * 0.01,
+                    ease: "power1.in",
+                    willChange: 'color'
+                  });
+                }
+              });
+              
+              elements.accordionIcons.forEach((icon, i) => {
+                if (icon instanceof HTMLElement) {
+                  gsap.to(icon, {
+                    color: '',
+                    duration: 0.25,
+                    delay: i * 0.01,
+                    ease: "power1.in",
+                    willChange: 'color'
+                  });
+                }
+              });
+              
+              elements.accordionContents.forEach((content, i) => {
+                if (content instanceof HTMLElement) {
+                  gsap.to(content, {
+                    color: '',
+                    duration: 0.25,
+                    delay: i * 0.01,
+                    ease: "power1.in",
+                    willChange: 'color'
+                  });
+                }
+              });
+              
+              // Smooth button fade out
+              elements.seeMoreBtns.forEach((btn, i) => {
+                gsap.to(btn, {
+                  opacity: 0,
+                  duration: 0.25,
+                  delay: i * 0.04,
+                  ease: "power1.in",
+                  willChange: 'opacity'
+                });
+              });
+            } else {
+              // Instant reset
+              if (elements.title) (elements.title as HTMLElement).style.color = '';
+              if (elements.number) (elements.number as HTMLElement).style.color = '';
+              if (elements.description) (elements.description as HTMLElement).style.color = '';
+              
+              elements.accordionTriggers.forEach(trigger => {
+                if (trigger instanceof HTMLElement) {
+                  trigger.style.color = '';
+                  trigger.style.borderColor = '';
+                }
+              });
+              
+              elements.featureTexts.forEach(text => {
+                if (text instanceof HTMLElement) text.style.color = '';
+              });
+              
+              elements.accordionIcons.forEach(icon => {
+                if (icon instanceof HTMLElement) icon.style.color = '';
+              });
+              
+              elements.accordionContents.forEach(content => {
+                if (content instanceof HTMLElement) content.style.color = '';
+              });
+              
+              elements.seeMoreBtns.forEach(btn => {
+                btn.classList.remove('opacity-100');
+                btn.classList.add('opacity-0');
+                if (btn instanceof HTMLElement) {
+                  btn.style.color = '';
+                  btn.style.borderColor = '';
+                  btn.style.backgroundColor = '';
+                }
+              });
+            }
+          };
+
+          productDetails.forEach((detail: HTMLElement, i: number) => {
+            const productSection = detail.closest('.product-section') as HTMLElement;
+            
+            if (!productSection) {
+              return;
+            }
+            
+            const bgColor = productSection?.dataset.bgColor || '';
+            const textColor = productSection?.dataset.textColor || '';
+            
+            const startPosition = `top ${ 70 - (i * 50)}%`;
+            
+            const st = ScrollTrigger.create({
+              trigger: detail,
+              start: startPosition,
+              end: "bottom 30%",
+              endTrigger: detail,
+              // markers: true,
+              onEnter: () => {
+                // Kill any existing animations
+                gsap.killTweensOf(detail);
+                
+                gsap.to(detail, {
+                  height: 'auto',
+                  opacity: 1,
+                  duration: 0.8,
+                  ease: "power1.out",
+                  willChange: 'height, opacity'
+                });
+                
+                // Apply colors with animation
+                applyColors(productSection, textColor, bgColor, true);
+              },
+              
+              // onLeave: () => {
+              //   gsap.killTweensOf(detail);
+                
+              //   gsap.to(detail, {
+              //     height: 0,
+              //     opacity: 0,
+              //     duration: 0.6,
+              //     ease: "power1.in",
+              //     willChange: 'height, opacity'
+              //   });
+                
+              //   // Reset colors with animation
+              //   resetColors(productSection, true);
+              // },
+              
+              // onEnterBack: () => {
+              //   gsap.killTweensOf(detail);
+                
+              //   gsap.to(detail, {
+              //     height: 'auto',
+              //     opacity: 1,
+              //     duration: 0.8,
+              //     ease: "power1.out",
+              //     willChange: 'height, opacity'
+              //   });
+                
+              //   // Apply colors with animation
+              //   applyColors(productSection, textColor, bgColor, true);
+              // },
+              
+              onLeaveBack: () => {
+                gsap.killTweensOf(detail);
+                
+                gsap.to(detail, {
+                  height: 0,
+                  opacity: 0,
+                  duration: 0.6,
+                  ease: "power1.in",
+                  willChange: 'height, opacity'
+                });
+                
+                // Reset colors with animation
+                resetColors(productSection, true);
+              }
+            });
+          });
+          
+          // Refresh ScrollTrigger after setup
+          ScrollTrigger.refresh();
+        };
+
+        // Initialize immediately if already loaded, otherwise wait for load event
+        if (document.readyState === 'complete') {
+          initializeAnimations();
+        } else {
+          window.addEventListener("load", initializeAnimations);
+        }
+        
+      } catch (error) {
+        console.error('GSAP initialization failed:', error);
+      }
+    });
+  } else {
+    // Mobile/Small Screen - Static implementation without any animations
+    document.addEventListener('DOMContentLoaded', () => {
+      // Apply static colors for small screens without animations
+      const productSections = document.querySelectorAll<HTMLElement>('.product-section');
+
+      productSections.forEach((section: HTMLElement) => {
+        const bgColor = section?.dataset.bgColor || 'white';
+        const textColor = section?.dataset.textColor || 'black';
+
+        // Apply background color
+        if (bgColor) {
+          section.style.backgroundColor = bgColor;
+        }
+
+        // Apply text colors to all elements
+        const elements = {
+          title: section.querySelector('.product-title'),
+          number: section.querySelector('.product-number'),
+          description: section.querySelector('.product-description'),
+          accordionTriggers: section.querySelectorAll('.accordion-trigger'),
+          featureTexts: section.querySelectorAll('.product-feature-text'),
+          accordionIcons: section.querySelectorAll('.product-accordion-icon'),
+          accordionContents: section.querySelectorAll('.product-accordion-content'),
+          seeMoreBtns: section.querySelectorAll('.see-more-btn')
+        };
+
+        // Apply text color to title and number
+        if (elements.title instanceof HTMLElement) elements.title.style.color = textColor;
+        if (elements.number instanceof HTMLElement) elements.number.style.color = textColor;
+        if (elements.description instanceof HTMLElement) elements.description.style.color = textColor;
+
+        // Apply colors to accordion elements
+        elements.accordionTriggers.forEach(trigger => {
+          if (trigger instanceof HTMLElement) {
+            trigger.style.color = textColor;
+            trigger.style.borderColor = textColor;
+          }
+        });
+
+        elements.featureTexts.forEach(text => {
+          if (text instanceof HTMLElement) text.style.color = textColor;
+        });
+
+        elements.accordionIcons.forEach(icon => {
+          if (icon instanceof HTMLElement) icon.style.color = textColor;
+        });
+
+        elements.accordionContents.forEach(content => {
+          if (content instanceof HTMLElement) content.style.color = textColor;
+        });
+
+        // Apply colors to buttons and make them visible
+        elements.seeMoreBtns.forEach(btn => {
+          if (btn instanceof HTMLElement) {
+            btn.style.color = textColor;
+            btn.style.borderColor = textColor;
+            btn.classList.remove('opacity-0');
+            btn.classList.add('opacity-100');
+          }
+        });
+      });
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const accordionItems = document.querySelectorAll('.accordion-item');
+
+    accordionItems.forEach((item, index) => {
+      const trigger = item.querySelector('.accordion-trigger');
+      const content = item.querySelector('.accordion-content');
+      const vLine = item.querySelector('.v-line');
+
+      if (!(trigger instanceof HTMLElement) || !(content instanceof HTMLElement) || !(vLine instanceof SVGLineElement)) {
+        return;
+      }
+
+      content.style.height = '0px';
+      content.style.overflow = 'hidden';
+      content.style.transition = 'height 500ms cubic-bezier(0.4, 0, 0.2, 1)';
+      vLine.style.transition = 'transform 300ms cubic-bezier(0.4, 0, 0.2, 1)';
+
+      trigger.addEventListener('click', () => {
+        const isOpen = item.classList.contains('open');
+
+        accordionItems.forEach((other) => {
+          if (other !== item && other.classList.contains('open')) {
+            other.classList.remove('open');
+            const oc = other.querySelector('.accordion-content');
+            const ov = other.querySelector('.v-line');
+            if (oc instanceof HTMLElement) {
+              oc.style.height = '0px';
+            }
+            if (ov instanceof SVGLineElement) {
+              ov.style.transformOrigin = 'center';
+              ov.style.transform = 'scaleY(1)';
+            }
+          }
+        });
+
+        if (isOpen) {
+          item.classList.remove('open');
+          content.style.height = '0px';
+          vLine.style.transformOrigin = 'center';
+          vLine.style.transform = 'scaleY(1)';
+        } else {
+          item.classList.add('open');
+          content.style.height = content.scrollHeight + 'px';
+          vLine.style.transformOrigin = 'center';
+          vLine.style.transform = 'rotate(-90deg)';
+        }
+      });
+
+      window.addEventListener('resize', () => {
+        if (item.classList.contains('open')) {
+          content.style.height = content.scrollHeight + 'px';
+        }
+      });
+    });
+  });
+</script>

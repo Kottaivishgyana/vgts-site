@@ -1,0 +1,188 @@
+---
+import Button from "@components/Button/index.astro";
+import ArrowUpRight from "@icons/ArrowUpRight.astro";
+import cn from "@utils/index";
+import SectionHeading from "@components/SectionHeading.astro";
+import type { IHomePageProducts } from "@api/pages/types";
+import { getMediaUrl, getLink } from "@utils/index";
+
+interface Props {
+  data: IHomePageProducts;
+}
+
+const { data }: Props = Astro.props;
+---
+
+<div class="container mx-auto lg:py-40 py-10 flex flex-col">
+  <SectionHeading>{data.heading}</SectionHeading>
+  <div class="grid grid-cols-12 w-full lg:gap-x-24 lg:mt-24 mt-10">
+    <div class="flex col-span-12 lg:col-span-7 flex-col">
+      <div class="flex items-end mb-4">
+        <img
+          src={getMediaUrl(data.logo)}
+          alt={data.logo.alt || "yolo-works"}
+          class="w-max h-10 lg:h-14 object-cover"
+          loading="lazy"
+        />
+      </div>
+      <span class="lg:text-xl text-base text-neutral-400 ml-2">
+        {data.logoSubtitle}
+      </span>
+    </div>
+    <div class="flex flex-col col-span-12 lg:col-span-5 mt-10 lg:mt-0">
+      <span
+        id="product_description"
+        class="lg:text-xl text-base leading-relaxed"
+      >
+        {data.shortDescription}
+      </span>
+      <a href={getLink(data.cta.link)} class="lg:mt-10 mt-5">
+        <Button>{data.cta.label}</Button>
+      </a>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-12 w-full lg:gap-x-24 lg:mt-24 mt-10">
+    <div class="flex lg:col-span-6 col-span-12 flex-col">
+      {
+        data.list.map((el) => (
+          <div class="flex flex-col py-6 border-b border-neutral-300">
+            <a
+              data-id={el.id}
+              href={getLink(el.slug)}
+              class="flex group overflow-hidden cursor-pointer items-center transition-all duration-300 hover:border-dark item_link"
+            >
+              <ArrowUpRight class="w-15 h-15 lg:-translate-x-full lg:translate-y-full lg:group-hover:translate-x-0 lg:group-hover:translate-y-0 transition-all duration-300 ease-out" />
+              <span class="text-4xl text-dark lg:text-neutral-500 ml-4 lg:group-hover:text-dark transition-all duration-300 lg:-translate-x-[60px] lg:group-hover:translate-x-0 ease-out">
+                {el.name}
+              </span>
+            </a>
+            <img
+              data-id={el.id}
+              loading="lazy"
+              src={getMediaUrl(el.images[0])}
+              alt={el.images[0].alt || el.name}
+              class={cn(
+                "w-full h-[300px] object-cover object-top-left mt-3 lg:hidden",
+              )}
+            />
+          </div>
+        ))
+      }
+    </div>
+    <div class="hidden lg:flex col-span-6 relative h-[450px]">
+      {
+        data.list.map((el, index) => (
+          <img
+            data-id={el.id}
+            data-active={index === 0 ? "true" : "false"}
+            loading="lazy"
+            src={getMediaUrl(el.images[0])}
+            alt={el.images[0].alt || el.name}
+            class={cn(
+              "absolute top-0 left-0 w-full h-full object-cover object-left-top item_image",
+              {
+                "opacity-0 z-0": index !== 0,
+              },
+            )}
+          />
+        ))
+      }
+    </div>
+  </div>
+</div>
+
+<script>
+  import gsap from "gsap";
+  import { ScrollTrigger } from "gsap/ScrollTrigger";
+  import { SplitText } from "gsap/SplitText";
+
+  gsap.registerPlugin(ScrollTrigger, SplitText);
+
+  window.addEventListener("load", () => document.fonts.ready.then(animate));
+
+  function animate() {
+    const descriptionSplit = new SplitText("#product_description", {
+      type: "words",
+    });
+
+    gsap.from(descriptionSplit.words, {
+      opacity: 0.2,
+      ease: "none",
+      stagger: 0.05,
+      scrollTrigger: {
+        trigger: "#product_description",
+        start: "top 60%",
+        end: "bottom 50%",
+        scrub: true,
+      },
+    });
+
+    const mm = gsap.matchMedia();
+
+    mm.add("(min-width: 1024px)", () => {
+      document.querySelectorAll(".item_link").forEach((el) => {
+        el.addEventListener("mouseenter", () => {
+          const id = el.getAttribute("data-id");
+
+          if (
+            document
+              ?.querySelector(`.item_image[data-id="${id}"]`)
+              ?.getAttribute("data-active") === "true"
+          )
+            return;
+
+          const activeImage = document.querySelectorAll(
+            '.item_image[data-active="true"]',
+          );
+          const nextImage = document.querySelector(
+            `.item_image[data-id="${id}"]`,
+          );
+
+          activeImage?.forEach((el) => {
+            el.setAttribute("data-active", "false");
+          });
+          nextImage?.setAttribute("data-active", "true");
+
+          gsap.set(activeImage, {
+            zIndex: 0,
+          });
+
+          gsap.set(nextImage, {
+            zIndex: 1,
+          });
+
+          const tl = gsap.timeline();
+
+          tl.to(activeImage, {
+            filter: "blur(5px)",
+            duration: 0.05,
+          })
+            .to(nextImage, {
+              filter: "blur(5px)",
+              duration: 0.05,
+            })
+            .to(activeImage, {
+              opacity: 0,
+              duration: 0.3,
+              ease: "power1.out",
+            })
+            .to(
+              nextImage,
+              {
+                opacity: 1,
+                duration: 0.3,
+                ease: "power1.out",
+              },
+              -0.5,
+            )
+            .to(nextImage, {
+              duration: 0.2,
+              filter: "blur(0px)",
+              ease: "power1.out",
+            });
+        });
+      });
+    });
+  }
+</script>

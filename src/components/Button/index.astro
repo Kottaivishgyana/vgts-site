@@ -1,0 +1,134 @@
+---
+import type { JSX } from "astro/jsx-runtime";
+import cn, { generateRandomId } from "@utils/index";
+import ArrowUpRight from "@icons/ArrowUpRight.astro";
+
+interface Props extends JSX.ButtonHTMLAttributes {}
+
+const props = Astro.props as Props;
+
+const uniqueId = generateRandomId(6);
+---
+
+<astro-btn data-id={uniqueId}>
+  <button
+    id={`btn-${uniqueId}`}
+    class={cn(
+      "cursor-pointer text-dark border border-dark flex  uppercase items-center gap-x-1 rounded-full tracking-[1%] btn md hover:bg-dark hover:text-white transition-all duration-300 ease-out",
+      props.class,
+    )}
+    {...props}
+  >
+    <div class="flex relative overflow-hidden">
+      <span id={`btn-text-${uniqueId}-1`}>
+        <slot />
+      </span>
+      <span class="absolute top-0 left-0" id={`btn-text-${uniqueId}-2`}>
+        <slot />
+      </span>
+    </div>
+
+    <div class="flex relative overflow-hidden">
+      <ArrowUpRight id={`arrow-${uniqueId}-1`} class="arrow" />
+      <ArrowUpRight
+        class="absolute top-0 left-0 -translate-x-full translate-y-full arrow"
+        id={`arrow-${uniqueId}-2`}
+      />
+    </div>
+  </button>
+</astro-btn>
+
+<script>
+  import gsap from "gsap";
+  import { SplitText } from "gsap/SplitText";
+  gsap.registerPlugin(SplitText);
+
+  class AstroBtn extends HTMLElement {
+    connectedCallback() {
+      const uniqueId = this.dataset.id;
+
+      window.addEventListener("load", function () {
+        if (uniqueId) animate(uniqueId);
+      });
+    }
+  }
+
+  customElements.define("astro-btn", AstroBtn);
+
+  function animate(uniqueId: string) {
+    const btn = document.getElementById(`btn-${uniqueId}`);
+    const arrowOne = document.getElementById(`arrow-${uniqueId}-1`);
+    const arrowTwo = document.getElementById(`arrow-${uniqueId}-2`);
+
+    const btnTextOne = document.getElementById(`btn-text-${uniqueId}-1`);
+    const btnTextTwo = document.getElementById(`btn-text-${uniqueId}-2`);
+
+    let splitOne = SplitText.create(btnTextOne, { type: "words, chars" });
+    let splitTwo = SplitText.create(btnTextTwo, { type: "words, chars" });
+
+    gsap.set(splitTwo.chars, {
+      y: 30,
+      opacity: 0,
+    });
+
+    btn?.addEventListener("mouseenter", () => {
+      gsap.to(arrowOne, {
+        translateX: "100%",
+        translateY: "-100%",
+        duration: 0.8,
+        ease: "power4.inOut",
+      });
+
+      gsap.to(arrowTwo, {
+        translateX: 0,
+        translateY: 0,
+        duration: 0.8,
+        ease: "power4.inOut",
+      });
+
+      gsap.to(splitOne.chars, {
+        y: -30,
+        duration: 0.8,
+        ease: "power4.inOut",
+        stagger: 0.01,
+        opacity: 1,
+      });
+
+      gsap.to(splitTwo.chars, {
+        y: 0,
+        duration: 0.8,
+        ease: "power4.inOut",
+        stagger: 0.01,
+        opacity: 1,
+      });
+    });
+
+    btn?.addEventListener("mouseleave", () => {
+      gsap.set(arrowOne, {
+        translateX: 0,
+        translateY: 0,
+      });
+
+      gsap.set(arrowTwo, {
+        translateX: "-100%",
+        translateY: "100%",
+      });
+
+      gsap.to(splitTwo.chars, {
+        y: 30,
+        duration: 0.8,
+        ease: "power4.inOut",
+        stagger: 0.01,
+        opacity: 0,
+      });
+
+      gsap.to(splitOne.chars, {
+        y: 0,
+        duration: 0.8,
+        ease: "power4.inOut",
+        stagger: 0.01,
+        opacity: 1,
+      });
+    });
+  }
+</script>

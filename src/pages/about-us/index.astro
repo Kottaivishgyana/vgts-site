@@ -1,0 +1,26 @@
+---
+import MainLayout from "@layouts/MainLayout/index.astro";
+import Landing from "./_components/Landing.astro";
+import Content from "./_components/Content.astro";
+import MissionVision from "./_components/MissionVision.astro";
+import People from "./_components/People.astro";
+import ClientStories from "@pages/home/_components/ClientStories.astro";
+import Insights from "@pages/home/_components/Insights.astro";
+import Journey from "./_components/Journey.astro";
+import TeamV2 from "./_components/TeamV2/index.astro";
+import { getAboutUsPage } from "@api/pages";
+import CTABanner from "@components/CTABanner.astro";
+const data = await getAboutUsPage();
+---
+
+<MainLayout title={data.SEO.title} description={data.SEO.description}>
+  <Landing data={data.landing} />
+  <Content data={data.content} />
+  <MissionVision data={data.content} />
+  <Journey data={data.journey} />
+  <TeamV2 data={data.team} />
+  <People data={data.teamSlider} />
+  <ClientStories />
+  <CTABanner />
+  <Insights />
+</MainLayout>

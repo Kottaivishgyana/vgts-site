@@ -1,0 +1,80 @@
+---
+import type { IWork } from "@api/masters/types";
+import { getMediaUrl } from "@utils/index";
+
+interface Props {
+  data: IWork[];
+}
+
+const { data }: Props = Astro.props;
+---
+
+<div id="works-mobile-carousel" class="md:hidden mt-6 sm:mt-8 md:mt-10 w-full">
+  {
+    data.map((el, i) => (
+      <div class="flex relative w-[85%] sm:w-[80%] h-[250px] sm:h-[300px] md:h-[400px] mr-3 sm:mr-4 md:mr-6">
+        <video
+          preload="none"
+          data-id={i}
+          playsinline
+          class="w-full h-full object-cover works_video_sm"
+          muted
+          loop
+          poster={getMediaUrl(el.video?.videoPoster)}
+        >
+          <source src={getMediaUrl(el.video)} type={el.video?.mimeType} />
+          Your browser does not support the video tag.
+        </video>
+        <div class="absolute pointer-events-none top-0 left-0 bg-black/30 w-full h-full flex items-end">
+          <div class="flex p-3 sm:p-4 md:p-5 w-full h-full flex-col justify-between">
+            <div class="flex gap-x-2 sm:gap-x-3 w-full justify-end">
+              {el.tags.map((el) => (
+                <span class="py-1 px-2 sm:px-3 border rounded-full border-white text-white text-xs sm:text-sm">
+                  {el.tag}
+                </span>
+              ))}
+            </div>
+            <div class="flex flex-col">
+              <span class="text-white text-sm sm:text-lg md:text-xl leading-tight sm:leading-normal">
+                {el.shortDescription}
+              </span>
+              <h2 class="text-neutral-200 text-base sm:text-lg md:text-xl lg:text-2xl mt-2 sm:mt-3">{el.name}</h2>
+            </div>
+          </div>
+        </div>
+      </div>
+    ))
+  }
+</div>
+
+<script>
+  import "flickity/css/flickity.css";
+  import Flickity from "flickity";
+
+  const videos = document.querySelectorAll(
+    ".works_video_sm",
+  ) as NodeListOf<HTMLVideoElement>;
+
+  new Flickity("#works-mobile-carousel", {
+    // cellAlign: "center",
+    // wrapAround: true,
+    pageDots: false,
+    draggable: true,
+    on: {
+      ready: () => {
+        const initialVideo = document.querySelector(
+          ".works_video_sm[data-id='0']",
+        ) as HTMLVideoElement;
+        initialVideo?.play();
+      },
+      change: (i) => {
+        videos.forEach((v) => v?.pause());
+
+        const video = document.querySelector(
+          `.works_video_sm[data-id='${i}']`,
+        ) as HTMLVideoElement;
+        video?.play();
+      },
+    },
+  });
+</script>

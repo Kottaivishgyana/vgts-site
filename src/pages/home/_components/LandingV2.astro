@@ -1,0 +1,217 @@
+---
+import { getMediaUrl } from "@utils/index";
+import Button from "@components/Button/index.astro";
+import { IHomePageLanding } from "@api/pages/types";
+
+const { data } = Astro.props;
+const loopposter = data.bgVideo.initalLoop.videoPoster
+        ? getMediaUrl(data.bgVideo.initalLoop.videoPoster)
+        : undefined;
+const scrollposter = data.bgVideo.scroll.videoPoster
+        ? getMediaUrl(data.bgVideo.scroll.videoPoster)
+        : undefined;
+
+const loopvideo = getMediaUrl(data.bgVideo.initalLoop);
+const scrollvideo = getMediaUrl(data.bgVideo.scroll);
+---
+
+<div id="land_container" class="flex relative w-full justify-center flex-col">
+  <div class="absolute w-full h-screen top-0 left-0 z-[2]">
+    <video
+      id="land_bg_loop_video"
+      muted
+      playsinline
+      autoplay
+      loop
+      class="w-full h-full object-cover transition-opacity duration-300"
+      webkit-playsinline
+      poster={loopposter}
+      preload="metadata"
+    >
+      <source src={loopvideo} type={data.bgVideo.initalLoop.mimeType} />
+    </video>
+  </div>
+  <div class="absolute w-full h-screen top-0 left-0 z-[1] bg-dark">
+    <video
+      id="land_bg_video"
+      muted
+      playsinline
+      class="w-full h-full object-cover"
+      webkit-playsinline
+      poster={scrollposter}
+      preload="metadata"
+    >
+      <source src={scrollvideo} type={data.bgVideo.scroll.mimeType} />
+    </video>
+  </div>
+  <div
+    id="land_content"
+    class="container mx-auto flex-col flex items-center justify-center h-screen z-[3] relative"
+  >
+    <div class="grid grid-cols-12 w-full">
+      <div class="col-span-5 flex flex-col">
+        <h1
+          id="land_left_heading"
+          class="text-white text-6xl leading-tight font-light"
+        >
+          {data.leftDescription.first}
+        </h1>
+        <h1
+          id="land_left_heading_2"
+          class="text-white text-6xl leading-tight font-light opacity-0"
+          style="transform: translateY(100px)"
+        >
+          {data.leftDescription.second}
+        </h1>
+      </div>
+      <div class="col-span-2"></div>
+      <div class="col-span-5 flex flex-col pt-32">
+        <h1
+          id="land_right_heading"
+          class="text-white text-6xl text-right leading-tight font-light"
+        >
+          {data.rightDescription.first}
+        </h1>
+        <div 
+          id="land_right_heading_2" 
+          class="flex flex-col gap-4 mt-4 opacity-0"
+          style="transform: translateY(100px)"
+        >
+          <p class="text-white text-2xl font-light">{data.rightDescription.subtext}</p>
+          <a href={data.rightDescription.cta.link} target={data.rightDescription.cta.isExternal ? "_blank" : undefined} rel={data.rightDescription.cta.isExternal ? "noopener noreferrer" : undefined}>
+            <Button class="border-white text-white hover:bg-white hover:text-black">{data.rightDescription.cta.label}</Button>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="flex h-screen w-full"></div>
+</div>
+
+<script>
+  import gsap from "gsap";
+  import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  const video = document.getElementById("land_bg_video");
+  const loopVideo = document.getElementById("land_bg_loop_video");
+  const container = document.getElementById("land_container");
+
+  let animationInitialized = false;
+  
+  const initVideoAnimation = () => {
+    if (animationInitialized || !video || !video.duration || !isFinite(video.duration)) return;
+    animationInitialized = true;
+    
+    // Create the video scroll animation
+    gsap.fromTo(
+      video,
+      { currentTime: 0 },
+      {
+        currentTime: video.duration - 0.1,
+        ease: "none",
+        scrollTrigger: {
+          trigger: container,
+          start: "top top",
+          end: "bottom bottom",
+          scrub: 1,
+          markers:true,
+          onEnter: () => {
+            if (loopVideo) {
+              loopVideo.pause();
+              gsap.to(loopVideo, {
+                opacity: 0,
+                duration: 0.7,
+                ease: 'power2.in'
+              });
+            }
+          },
+          onLeaveBack: () => {
+            if (loopVideo) {
+              loopVideo.currentTime = 0;
+              loopVideo.play();
+              gsap.to(loopVideo, {
+                opacity: 1,
+                duration: 0.5,
+                ease: 'power2.out'
+              });
+            }
+          },
+          invalidateOnRefresh: true,
+        },
+      },
+    );
+  };
+
+  const handleVideoReady = () => {
+    if (video && video.readyState >= 2 && video.duration && isFinite(video.duration)) {
+      setTimeout(initVideoAnimation, 100); // Small delay to ensure everything is ready
+    }
+  };
+
+  // Event listeners for video loading
+  if (video) {
+    video.addEventListener("loadeddata", handleVideoReady);
+    video.addEventListener("canplay", handleVideoReady);
+    video.addEventListener("loadedmetadata", handleVideoReady);
+    
+    // Check if already loaded
+    if (video.readyState >= 2) {
+      handleVideoReady();
+    }
+  }
+
+  ScrollTrigger.create({
+    trigger: container,
+    start: "top top",
+    end: "bottom bottom",
+    pin: true,
+    pinSpacing: false,
+    anticipatePin: 1,
+  });
+
+  const textTimeline = gsap.timeline({
+    scrollTrigger: {
+      trigger: "#land_content",
+      start: "top top",
+      end: "bottom top",
+      scrub: 1,
+    }
+  });
+
+  // Left side text animations
+  textTimeline
+    .to('#land_left_heading', {
+      y: -100,
+      opacity: 0,
+      ease: 'power2.out',
+      duration: 0.3
+    }, 0)
+    .to('#land_right_heading', {
+      y: -100,
+      opacity: 0,
+      ease: 'power2.out',
+      duration: 0.3
+    }, 0)
+    .to('#land_left_heading_2', {
+      y: 0,
+      opacity: 1,
+      ease: 'power2.out',
+      duration: 0.4
+    }, 0.4) // Start after first text is fully faded
+    .to('#land_right_heading_2', {
+      y: 0,
+      opacity: 1,
+      ease: 'power2.out',
+      duration: 0.4
+    }, 0.4); // Start after first text is fully faded
+
+  window.addEventListener('resize', () => {
+    ScrollTrigger.refresh();
+  });
+
+  window.addEventListener('beforeunload', () => {
+    ScrollTrigger.killAll();
+  });
+</script>

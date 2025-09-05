@@ -1,0 +1,210 @@
+---
+import type { IHomePageLanding } from "@api/pages/types";
+import { getMediaUrl } from "@utils/index";
+import Button from "@components/Button/index.astro";
+
+interface Props {
+  data: IHomePageLanding;
+}
+
+const { data } = Astro.props as Props;
+---
+
+<div id="land_container" class="flex relative w-full justify-center flex-col">
+  <div  class="absolute w-full h-screen top-0 left-0 z-[2] ">
+    <video
+      id="land_bg_loop_video"
+      muted
+      playsinline
+      autoplay
+      loop
+      class="w-full h-full object-cover"
+      webkit-playsinline
+      poster={data.bgVideo.initalLoop.videoPoster
+        ? getMediaUrl(data.bgVideo.initalLoop.videoPoster)
+        : undefined}
+      preload="metadata"
+    >
+      <source src={getMediaUrl(data.bgVideo.initalLoop)} type={data.bgVideo.initalLoop.mimeType} />
+    </video>
+  </div>
+  <div  class="absolute w-full h-screen top-0 left-0 z-[1] bg-dark">
+    <video
+      id="land_bg_video"
+      muted
+      playsinline
+      class="w-full h-full object-cover"
+      webkit-playsinline
+      poster={data.bgVideo.scroll.videoPoster
+        ? getMediaUrl(data.bgVideo.scroll.videoPoster)
+        : undefined}
+      preload="metadata"
+    >
+      <source src={getMediaUrl(data.bgVideo.scroll)} type={data.bgVideo.scroll.mimeType} />
+    </video>
+  </div>
+  <div
+    id="land_content"
+    class="container mx-auto flex-col flex items-center justify-center h-screen z-[2]"
+  >
+    <div class="grid grid-cols-12 w-full">
+      <div class="col-span-5 flex flex-col">
+        <h1
+          id="land_left_heading"
+          class="text-white lg:text-6xl md:text-4xl text-3xl leading-tight font-light"
+        >
+          {data.leftDescription.first}
+        </h1>
+        <h1
+        id="land_left_heading_2"
+        class="text-white text-6xl leading-tight opacity-0 translate-y-[100px] font-light"
+      >
+        {data.leftDescription.second}
+      </h1>
+      </div>
+      <div class="col-span-2"></div>
+      <div class="col-span-5 flex flex-col pt-32">
+        <h1
+          id="land_right_heading"
+          class="text-white text-6xl text-right leading-tight font-light"
+        >
+          {data.rightDescription.first}
+        </h1>
+      
+      <div id="land_right_heading_2" class="opacity-0 translate-y-[100px] flex flex-col  gap-4 mt-4">
+        <p class="text-white lg:text-2xl text-base font-light">{data.rightDescription.subtext}</p>
+      <a href={data.rightDescription.cta.link} target={data.rightDescription.cta.isExternal ? "_blank" : undefined} rel={data.rightDescription.cta.isExternal ? "noopener noreferrer" : undefined}>
+        <Button class="border-white text-white hover:bg-white hover:text-black" >{data.rightDescription.cta.label}</Button>
+      </a>
+
+      </div>
+      
+      </div>
+    </div>
+  </div>
+  <div class="flex h-screen w-full"></div>
+</div>
+
+<script>
+  import gsap from "gsap";
+  import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  
+  document.addEventListener("DOMContentLoaded", () => {
+
+  const video = document.getElementById("land_bg_video") as HTMLVideoElement;
+  const loopVideo = document.getElementById("land_bg_loop_video") as HTMLVideoElement;
+
+  let animationInitialized = false;
+  
+  const initVideoAnimation = () => {
+    if (animationInitialized || !video.duration || !isFinite(video.duration)) return;
+    animationInitialized = true;
+    gsap.fromTo(
+      video,
+      {
+        currentTime: 0,
+      },
+      {
+        currentTime: video.duration,
+        ease: "power1.in",
+        scrollTrigger: {
+          trigger: "#land_container",
+          start: "top top",
+          end: "bottom bottom",
+          scrub: 1,
+          
+          // markers:true,
+          onEnter: () => {
+            loopVideo.pause()
+            gsap.to(loopVideo, {
+            currentTime : loopVideo.duration,
+            duration : 0.2,
+            ease : 'none',
+            onComplete: () => {
+              loopVideo.currentTime = 0;
+              loopVideo.style.opacity='0'
+            }
+            });
+          },
+          onLeaveBack: () => {
+            loopVideo.currentTime = loopVideo.duration-0.01
+            loopVideo.style.opacity='1'
+            loopVideo.play()
+          },
+          invalidateOnRefresh: true,
+        },
+      },
+    );
+  };
+
+
+  video.addEventListener("loadedmetadata", initVideoAnimation);
+  video.addEventListener("canplay", initVideoAnimation);
+  
+  if (video.readyState >= 1) {
+    initVideoAnimation();
+  }
+
+  ScrollTrigger.create({
+    trigger: "#land_container",
+    start: "top top",
+    end: "bottom bottom",
+pin: true,
+pinSpacing: false,
+  });
+
+gsap.to('#land_left_heading' ,{
+  translateY : -100,
+  ease : 'none',
+  opacity:0,
+    scrollTrigger: {
+      trigger: "#land_content",
+      start: "top top",
+      end: "50% top",
+      scrub: true,
+    },
+  })
+
+  gsap.to('#land_left_heading_2' ,{
+    translateY : 0,
+    opacity:1,
+  ease : 'none',
+  scrollTrigger: {
+        trigger: "#land_content",
+        start: "50% top",
+        end: "bottom top",
+        scrub: true,
+      },
+    })
+
+  gsap.to('#land_right_heading' ,{
+    translateY : -100,
+    opacity:0,
+    ease : 'none',
+    scrollTrigger: {
+      trigger: "#land_content",
+      start: "top top",
+      end: "50% top",
+      scrub: true,
+    },
+  })
+
+  gsap.to('#land_right_heading_2' ,{
+    translateY : 0,
+    opacity:1,
+    ease : 'none',
+    scrollTrigger: {
+      trigger: "#land_content",
+      start: "50% top",
+      end: "bottom top",
+      scrub: true,
+    },
+  })
+
+  
+  });
+
+</script>

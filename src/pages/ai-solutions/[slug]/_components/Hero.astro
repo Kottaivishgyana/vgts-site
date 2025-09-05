@@ -1,0 +1,36 @@
+---
+import type { IAiModel } from "@api/masters/types";
+import SectionHeading from "@components/SectionHeading.astro";
+
+interface Props {
+  data: IAiModel;
+}
+
+const { data } = Astro.props as Props;
+---
+
+<section class="min-h-screen grid bg-gradient-to-br from-[#0A0A0A] via-dark to-[#0EC790]">
+  <div class="container mx-auto h-full grid grid-rows-[auto,1fr] gap-y-10 sm:gap-y-14 lg:gap-y-20 py-10 lg:py-24 px-4 sm:px-6 lg:px-8">
+    
+    <!-- Back Button -->
+    <div class="lg:py-0 py-32">
+      <a href="/ai-solutions" aria-label="Back to AI solutions" class="inline-block text-white hover:text-gray-300 transition-colors">
+        <svg width="40" height="40" class="sm:w-12 sm:h-12" viewBox="0 0 54 54" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+          <path d="M11.8125 25.3125H45.5625C46.0101 25.3125 46.4393 25.4903 46.7557 25.8068C47.0722 26.1232 47.25 26.5524 47.25 27C47.25 27.4476 47.0722 27.8768 46.7557 28.1932C46.4393 28.5097 46.0101 28.6875 45.5625 28.6875H11.8125C11.3649 28.6875 10.9357 28.5097 10.6193 28.1932C10.3028 27.8768 10.125 27.4476 10.125 27C10.125 26.5524 10.3028 26.1232 10.6193 25.8068C10.9357 25.4903 11.3649 25.3125 11.8125 25.3125Z" fill="white"/>
+          <path d="M12.5102 27.0002L26.5064 40.9929C26.8232 41.3098 27.0012 41.7396 27.0012 42.1877C27.0012 42.6358 26.8232 43.0656 26.5064 43.3824C26.1895 43.6993 25.7597 43.8773 25.3116 43.8773C24.8635 43.8773 24.4337 43.6993 24.1169 43.3824L8.92936 28.1949C8.77221 28.0382 8.64753 27.852 8.56246 27.6469C8.47738 27.4419 8.43359 27.2221 8.43359 27.0002C8.43359 26.7782 8.47738 26.5584 8.56246 26.3534C8.64753 26.1484 8.77221 25.9622 8.92936 25.8054L24.1169 10.6179C24.4337 10.3011 24.8635 10.123 25.3116 10.123C25.7597 10.123 26.1895 10.3011 26.5064 10.6179C26.8232 10.9348 27.0012 11.3646 27.0012 11.8127C27.0012 12.2608 26.8232 12.6906 26.5064 13.0074L12.5102 27.0002Z" fill="white"/>
+        </svg>
+      </a>
+    </div>
+
+    <!-- Content -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-y-8 lg:gap-x-16 items-center w-full">
+      <div class="lg:col-span-8 col-span-12 text-white space-y-4">
+        <SectionHeading class="max-w-3xl text-2xl sm:text-3xl md:text-4xl lg:text-5xl">{data.title}</SectionHeading>
+        <p class="text-base sm:text-lg md:text-xl lg:text-2xl font-light max-w-3xl leading-relaxed">
+          {data?.hero?.heroDescription}
+        </p>
+      </div>
+    </div>
+    
+  </div>
+</section>

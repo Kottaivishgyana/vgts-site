@@ -1,0 +1,79 @@
+---
+import cn from "@utils/index";
+import Button from "@components/Button/index.astro";
+import SectionHeading from "@components/SectionHeading.astro";
+import type { IHomePage } from "@api/pages/types";
+import { getLink, getMediaUrl } from "@utils/index";
+
+interface Props {
+  data: IHomePage["services"];
+}
+
+const { data }: Props = Astro.props;
+---
+
+<div class="container mx-auto lg:py-40 py-10 flex flex-col">
+  <SectionHeading>{data.heading}</SectionHeading>
+  <div id="services_container" class="flex flex-col w-full mt-24 sticky top-0">
+    {
+      data.list.map((el, i, arr) => (
+        <div
+          data-id={i}
+          class={cn(
+            `w-full grid grid-cols-12 lg:gap-x-10 bg-white border-neutral-400 py-10 border-t services_item`,
+            {
+              "border-b": i === arr.length - 1,
+            },
+          )}
+        >
+          <div class="flex w-full flex-col col-span-9 pb-20">
+            <h4 class="text-5xl">{el.title}</h4>
+            <div class="grid grid-cols-12 w-full mt-10">
+              <div class="flex flex-col col-span-6">
+                <span class="text-lg">{el.shortDescription}</span>
+
+                <a
+                  class="lg:mt-10 mt-3 mb-5 lg:mb-0"
+                  href={getLink(`/services/${el.slug}`)}
+                >
+                  <Button>VIEW MORE</Button>
+                </a>
+              </div>
+              <div class="flex flex-col gap-y-4 col-span-6 items-center">
+                <div class="flex flex-col gap-y-4">
+                  {(el.subServices || []).map((ell) => (
+                    <a
+                      href={getLink(`/services/${el.slug}/${ell.slug}`)}
+                      class="text-2xl"
+                    >
+                      {ell.title}
+                    </a>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-3 col-span-12 h-[300px]">
+            <img
+              class="w-full h-full object-cover"
+              src={getMediaUrl(el.image)}
+              alt={el.image.alt || el.title}
+            />
+          </div>
+        </div>
+      ))
+    }
+  </div>
+</div>
+
+<script>
+  import gsap from "gsap";
+  import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  const servicesItems = document.querySelectorAll(
+    ".services_item",
+  ) as NodeListOf<HTMLElement>;
+</script>

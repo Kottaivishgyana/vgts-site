@@ -1,0 +1,103 @@
+---
+import cn from "@utils/index";
+import SectionHeading from "@components/SectionHeading.astro";
+import type { IHomePageAiSolutions } from "@api/pages/types";
+
+interface Props {
+  data: IHomePageAiSolutions;
+}
+
+const { data }: Props = Astro.props;
+---
+
+<div class="flex w-full bg-dark text-white">
+  <div class="container mx-auto lg:py-40 py-10 flex flex-col">
+    <SectionHeading>{data.heading}</SectionHeading>
+    <div
+      class="grid grid-cols-12 w-full lg:gap-x-24 lg:mt-24 mt-10 items-center"
+    >
+      <h2
+        id="ai_solutions_title"
+        class="lg:col-span-7 col-span-12 lg:text-5xl text-3xl font-light leading-normal lg:pr-20 pr-0"
+      >
+        {data.description}
+      </h2>
+      <span
+        id="ai_solutions_description"
+        class="lg:col-span-5 col-span-12 leading-relaxed lg:text-xl text-base mt-5 lg:mt-0"
+      >
+        {data.shortDescription}
+      </span>
+    </div>
+
+    <div class="grid grid-cols-12 w-full lg:mt-48 mt-10">
+      {
+        data.list.map((el, i, arr) => (
+          <div
+            class={cn(
+              "flex col-span-12 group lg:col-span-6 lg:border-r border-b lg:border-neutral-500 border-neutral-400 flex-col lg:pb-20 pb-10 lg:px-10 justify-end lg:pt-36 pt-10 bg-radial-[at_100%_0%] from-transparent hover:from-[#0EC790] to-transparent to-60%",
+              {
+                "lg:border-r-0": i % 2 !== 0,
+                "border-b-0 lg:border-b": i === arr.length - 1,
+              },
+            )}
+          >
+            <h6 class="lg:text-4xl text-2xl">{el.title}</h6>
+            <span class="lg:text-xl text-base mt-5 text-neutral-400">
+              {el.description}
+            </span>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</div>
+
+<script>
+  import gsap from "gsap";
+  import { ScrollTrigger } from "gsap/ScrollTrigger";
+  import { SplitText } from "gsap/SplitText";
+
+  gsap.registerPlugin(ScrollTrigger, SplitText);
+
+  window.addEventListener("load", () => document.fonts.ready.then(animate));
+
+  function animate() {
+    // const mm = gsap.matchMedia();
+
+    // mm.add("(min-width: 1024px)" , () => {
+
+    // })
+
+    const titleSplit = new SplitText("#ai_solutions_title", { type: "words" });
+
+    gsap.from(titleSplit.words, {
+      opacity: 0,
+      duration: 0.3,
+      transform: "scale(1.2 , 1.2)",
+      ease: "power1.out",
+      filter: "blur(10px)",
+      stagger: 0.05,
+      scrollTrigger: {
+        trigger: "#ai_solutions_title",
+        start: "top 70%",
+      },
+    });
+
+    const descriptionSplit = new SplitText("#ai_solutions_description", {
+      type: "words",
+    });
+
+    gsap.from(descriptionSplit.words, {
+      opacity: 0.2,
+      ease: "none",
+      stagger: 0.05,
+      scrollTrigger: {
+        trigger: "#ai_solutions_description",
+        start: "top 50%",
+        end: "bottom 40%",
+        scrub: true,
+      },
+    });
+  }
+</script>

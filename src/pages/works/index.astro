@@ -1,0 +1,24 @@
+---
+import MainLayout from "@layouts/MainLayout/index.astro";
+// import Loading from "@components/Loading/Loading.astro";
+
+
+import Hero from "./_components/Hero.astro";
+import Portfolio from "./_components/Portfolio.astro";
+import { services } from "@api/masters";
+import CTABanner from "@components/CTABanner.astro";
+import { getWorksPage } from "@api/pages";
+const data = await getWorksPage();
+const servicesData = await services.getAllWithWorks();
+
+
+
+---
+<MainLayout title={data.SEO.title} description={data.SEO.description}>
+  <Hero data={data.landing}/>
+  <Portfolio services={servicesData.docs}/>
+  <CTABanner />
+  
+
+</MainLayout>
+

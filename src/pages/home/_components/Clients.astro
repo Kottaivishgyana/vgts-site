@@ -1,0 +1,91 @@
+---
+import { blocks } from "@api/blocks";
+import { getMediaUrl } from "@utils/index";
+
+const data = await blocks.getClientsSlider();
+---
+
+<style>
+  .marquee-track {
+    animation: marquee linear infinite;
+  }
+
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+</style>
+
+<div class="flex w-full bg-neutral-200">
+  <div class="container mx-auto grid grid-cols-12 items-center">
+    <div class="lg:col-span-2 col-span-3">
+      <h6 class="text-neutral-700 lg:text-base text-sm lg:py-0 py-3">
+        {data.shortDescription}
+      </h6>
+    </div>
+    <div
+      style="mask: linear-gradient(to right,transparent,black 20%,black 80%,transparent);"
+      class="lg:col-span-10 col-span-9 lg:py-10 py-5"
+    >
+      <div
+        class="flex overflow-hidden w-full flex-nowrap relative items-center"
+      >
+        <div data-length={data.clients.length} class="marquee-track flex">
+          {
+            [
+              ...data.clients,
+              ...data.clients,
+              ...data.clients,
+              ...data.clients,
+            ].map((el) => (
+              <div class="px-10 lg:px-24 h-max w-max">
+                <img
+                  loading="lazy"
+                  src={getMediaUrl(el.image)}
+                  alt={el.image.alt || el.name}
+                  class="h-6 p-0.5 lg:h-12 w-auto slider_item"
+                />
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const sliderItems: Element[] = [...document.querySelectorAll(".slider_item")];
+
+  const marqueeTrack = document.querySelector(".marquee-track") as HTMLElement;
+  marqueeTrack.style.animationDuration = `${(Number(marqueeTrack.getAttribute("data-length")) || 4) * 10}s`;
+
+  const handleItemHover = (el: Event) => {
+    marqueeTrack.style.animationPlayState = "paused";
+
+    sliderItems
+      .filter((f) => f !== el.target)
+      .forEach((item) => {
+        item.classList.add("blur-[2px]");
+        item.classList.add("grayscale");
+      });
+  };
+
+  const handleItemLeave = () => {
+    marqueeTrack.style.animationPlayState = "running";
+
+    sliderItems.forEach((item) => {
+      item.classList.remove("blur-[2px]");
+      item.classList.remove("grayscale");
+    });
+  };
+
+  sliderItems.forEach((item) => {
+    item.addEventListener("mouseenter", handleItemHover);
+    item.addEventListener("mouseleave", handleItemLeave);
+  });
+</script>

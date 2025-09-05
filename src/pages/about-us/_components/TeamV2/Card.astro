@@ -1,0 +1,95 @@
+---
+import Behance from "@icons/Behance.astro";
+import Dribble from "@icons/Dribble.astro";
+import Linkedin from "@icons/Linkedin.astro";
+import { generateRandomId, getLink, getMediaUrl } from "@utils/index";
+import type { IImage } from "@api/types";
+
+interface Props {
+  socials: {
+    icon: IImage;
+    link: string;
+  }[];
+  name: string;
+  title: string;
+  image: IImage;
+  quote: string;
+}
+
+const props = Astro.props as Props;
+const uniqueId = generateRandomId(6);
+---
+
+<astro-team-card data-id={uniqueId}>
+  <div
+    id={`team-card-${uniqueId}`}
+    class="grid grid-cols-12 w-full lg:gap-x-20 team_card"
+  >
+    <div class="col-span-12 lg:col-span-6 flex flex-col">
+      <img
+        src={getMediaUrl(props.image)}
+        alt={props.image.alt || props.name}
+        class="w-full h-auto object-cover lg:max-h-[720px] max-h-[400px] team_image"
+      />
+      <div class="flex w-full mt-5 gap-x-5 text-neutral-400 items-center">
+        {
+          props.socials.map((el) => (
+            <a href={getLink(el.link)} target="_blank" class="hover:text-dark">
+              <img
+                width="24"
+                height="24"
+                src={getMediaUrl(el.icon)}
+                alt={el.icon.alt}
+              />
+            </a>
+          ))
+        }
+      </div>
+    </div>
+    <div
+      class="col-span-12 lg:col-span-6 h-full justify-center flex flex-col lg:my-0 mb-10 lg:hidden"
+    >
+      <span class="lg:text-4xl text-2xl leading-normal">
+        “{props.quote}”
+      </span>
+      <span class="lg:text-3xl text-xl lg:mt-10 mt-3">- {props.name}</span>
+      <span class="lg:text-neutral-500 text-neutral-400 mt-1 ml-4">
+        {props.title}
+      </span>
+    </div>
+  </div>
+</astro-team-card>
+
+<script>
+  import ScrollTrigger from "gsap/ScrollTrigger";
+  import SplitText from "gsap/SplitText";
+  import gsap from "gsap";
+
+  gsap.registerPlugin(ScrollTrigger, SplitText);
+
+  class AstroTeamCard extends HTMLElement {
+    connectedCallback() {
+      const uniqueId = this.dataset.id;
+
+      window.addEventListener("load", animate);
+
+      function animate() {
+        const image = document.querySelector(
+          `#team-card-${uniqueId} .team_image`,
+        );
+
+        gsap.from(image, {
+          filter: "blur(10px)",
+          duration: 0.5,
+          ease: "power1.out",
+          scrollTrigger: {
+            trigger: image,
+            start: "top 40%",
+          },
+        });
+      }
+    }
+  }
+
+  customElements.define("astro-team-card", AstroTeamCard);
+</script>

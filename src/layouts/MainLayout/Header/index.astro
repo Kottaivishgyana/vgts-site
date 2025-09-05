@@ -1,0 +1,239 @@
+---
+import Button from "@components/Button/index.astro";
+import KababMenu from "@icons/KababMenu.astro";
+import VgtsLogo from "@icons/VgtsLogo.astro";
+import ServicesMegaMenu from "./_components/ServicesMegaMenu.astro";
+import AnimatedText from "./_components/AnimatedText.astro";
+import SiderMenu from "./_components/SiderMenu.astro";
+
+const { menuOffset = 0, initialTheme = "light" } = Astro.props;
+---
+
+
+<div
+  id="header_container"
+  data-sider-open="false"
+  class="relative w-full group/header_container"
+>
+  <header
+    id="main_header"
+    data-theme={initialTheme}
+    data-menu-offset={menuOffset}
+    data-initial-theme={initialTheme}
+    data-menu-open="false"
+    class="group/header fixed w-full top-0 z-100 data-[theme=dark]:bg-dark data-[theme=light]:bg-white data-[theme=transparent]:bg-transparent data-[theme=transparent]:text-white data-[theme=light]:text-black data-[theme=dark]:text-white transition-all duration-400 ease-out data-[header-hidden=true]:-translate-y-full"
+  >
+    <div
+      class="container mx-auto flex items-center justify-between py-3 lg:py-0 lg:pt-3"
+    >
+      <a href="/">
+        <VgtsLogo
+          class={"h-9 w-auto group-data-[theme=dark]/header:text-white group-data-[theme=transparent]/header:text-white transition-all duration-400 ease-out"}
+        />
+      </a>
+      <nav class="hidden lg:flex">
+        <ul class="flex items-center gap-x-12">
+          <li id="services_megamenu" class="group">
+            <a href="/services" class="nav-link" data-href="/services" data-active="false">
+              <span class="py-6 px-1">
+                <div
+                  class="relative text-sm flex group-data-[theme=dark]/header:after:bg-white group-data-[theme=transparent]/header:after:bg-white after:bg-dark data-[active=true]:text-gray-500 data-[active=true]:after:bg-gray-500 data-[active=true]:after:scale-x-100 after:absolute after:h-0.5 after:w-full after:bottom-0 after:scale-x-0 after:origin-left hover:after:origin-right after:left-0 after:translate-y-full hover:after:scale-x-100 after:transition-all after:duration-500"
+                >
+                  Services
+                </div>
+              </span>
+            </a>
+            <ServicesMegaMenu />
+          </li >
+          {
+            [
+            {
+                label: "AI Solutions",
+                href: "/ai-solutions",
+                isGlitter: false,
+              },
+              {
+                label: "Products",
+                href: "/products",
+              },
+              {
+                label: "Industries",
+                href: "/industries",
+              },
+              {
+                label: "Works",
+                href: "/works",
+              },
+              {
+                label: "About Us",
+                href: "/about-us",
+              },
+              
+              {
+                label: "Careers",
+                href: "/careers",
+              },
+              
+             
+            ].map((item) => (
+              <li class="text-sm">
+                <a href={item.href} class="nav-link" data-href={item.href} data-active="false">
+                  {item.isGlitter ? (
+                    <span class="py-6 px-1 block">
+                      <div class="glitter-text relative data-[active=true]:text-gray-500">
+                        {item.label}
+                        <div class="sparkle-particle"></div>
+                        <div class="sparkle-particle"></div>
+                        <div class="sparkle-particle"></div>
+                        <div class="sparkle-particle"></div>
+                      </div>
+                    </span>
+                  ) : (
+                    <AnimatedText>{item.label}</AnimatedText>
+                  )}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      <div class="flex items-center gap-x-5">
+        <a href="/contact-us">
+          <Button
+            class={" group-data-[theme=dark]/header:border-white group-data-[theme=dark]/header:text-white group-data-[theme=dark]/header:hover:bg-white group-data-[theme=dark]/header:hover:text-dark group-data-[theme=transparent]/header:border-white group-data-[theme=transparent]/header:text-white group-data-[theme=transparent]/header:hover:bg-white group-data-[theme=transparent]/header:hover:text-dark"}
+          >
+          <span class="text-sm">
+            LET'S TALK
+          </span>
+          </Button>
+        </a>
+        <button
+          id="header_sm_btn"
+          class="text-dark group-data-[theme=dark]/header:text-white group-data-[theme=transparent]/header:text-white cursor-pointer "
+        >
+          <KababMenu />
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <SiderMenu />
+</div>
+
+<script>
+  const servicesMegamenu = document.getElementById("services_megamenu");
+  const mainHeader = document.getElementById("main_header");
+  const menuOffset = Number(mainHeader?.getAttribute("data-menu-offset"));
+  const initialTheme =
+    mainHeader?.getAttribute("data-initial-theme") || "transparent";
+
+  // Scroll direction tracking
+  let lastScrollY = window.scrollY;
+  let isHeaderHidden = false;
+
+  servicesMegamenu?.addEventListener("mouseenter", () => {
+    mainHeader?.setAttribute("data-theme", "dark");
+    mainHeader?.setAttribute("data-menu-open", "true");
+  });
+
+  servicesMegamenu?.addEventListener("mouseleave", () => {
+    if (window.scrollY < window.innerHeight - menuOffset) {
+      mainHeader?.setAttribute("data-theme", initialTheme);
+    } else {
+      mainHeader?.setAttribute("data-theme", "light");
+    }
+    mainHeader?.setAttribute("data-menu-open", "false");
+  });
+
+  const siderMenuButton = document.getElementById("header_sm_btn");
+  const siderMenu = document.getElementById("header_container");
+
+  siderMenuButton?.addEventListener("click", () => {
+    siderMenu?.setAttribute("data-sider-open", "true");
+  });
+
+  // Set active navigation state
+  function setActiveNavItem() {
+    const currentPath = window.location.pathname;
+    const navLinks = document.querySelectorAll('.nav-link');
+    
+    navLinks.forEach(link => {
+      const linkHref = link.getAttribute('data-href');
+      const navTextElement = link.querySelector('[id*="nav-text-"]');
+      const glitterElement = link.querySelector('.glitter-text');
+      const relativeElement = link.querySelector('div[class*="relative"]');
+      
+      // Remove active state from all links
+      link.setAttribute('data-active', 'false');
+      if (navTextElement) {
+        navTextElement.setAttribute('data-active', 'false');
+      }
+      if (glitterElement) {
+        glitterElement.setAttribute('data-active', 'false');
+      }
+      if (relativeElement && !glitterElement && !navTextElement) {
+        relativeElement.setAttribute('data-active', 'false');
+      }
+      
+      // Check if current path matches or starts with the link href
+      if (linkHref) {
+        const isExactMatch = currentPath === linkHref;
+        const isSubPath = linkHref !== '/' && currentPath.startsWith(linkHref);
+        
+        if (isExactMatch || isSubPath) {
+          link.setAttribute('data-active', 'true');
+          if (navTextElement) {
+            navTextElement.setAttribute('data-active', 'true');
+          }
+          if (glitterElement) {
+            glitterElement.setAttribute('data-active', 'true');
+          }
+          if (relativeElement && !glitterElement && !navTextElement) {
+            relativeElement.setAttribute('data-active', 'true');
+          }
+        }
+      }
+    });
+  }
+
+  // Set active nav item on page load
+  setActiveNavItem();
+
+  window.addEventListener("scroll", () => {
+    const currentScrollY = window.scrollY;
+    const scrollDirection = currentScrollY > lastScrollY ? "down" : "up";
+    
+    // Don't hide header if mega menu is open
+    if (mainHeader?.getAttribute("data-menu-open") === "true") {
+      lastScrollY = currentScrollY;
+      return;
+    }
+
+    // Handle theme changes
+    if (window.scrollY < window.innerHeight - menuOffset) {
+      mainHeader?.setAttribute("data-theme", initialTheme);
+    } else {
+      mainHeader?.setAttribute("data-theme", "light");
+    }
+
+    // Handle header hide/show based on scroll direction
+    if (scrollDirection === "down" && currentScrollY > 100 && !isHeaderHidden) {
+      // Hide header when scrolling down
+      mainHeader?.setAttribute("data-header-hidden", "true");
+      isHeaderHidden = true;
+    } else if (scrollDirection === "up" && isHeaderHidden) {
+      // Show header when scrolling up
+      mainHeader?.setAttribute("data-header-hidden", "false");
+      isHeaderHidden = false;
+    }
+
+    // Always show header at the top of the page
+    if (currentScrollY <= 100) {
+      mainHeader?.setAttribute("data-header-hidden", "false");
+      isHeaderHidden = false;
+    }
+
+    lastScrollY = currentScrollY;
+  });
+</script>

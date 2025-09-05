@@ -1,0 +1,130 @@
+---
+import Button from "@components/Button/index.astro";
+import type { IAiSolutionPageModels } from "@api/pages/types";
+import { getMediaUrl } from "@utils/index";
+import SectionHeading from "@components/SectionHeading.astro";
+
+interface Props {
+  data: IAiSolutionPageModels[];
+}
+
+const { data } = Astro.props as Props;
+---
+
+<div class="bg-dark">
+  <div class="container text-white flex flex-col lg:flex-row mx-auto py-4 sm:py-6 md:py-8 lg:py-32">
+    
+    <!-- Left Sidebar - Desktop only, sticky and vertically centered -->
+    <div class="hidden lg:flex sticky top-0 h-screen flex-col justify-center z-10">
+      <div class="flex flex-col">
+        {data.map((item, index) => (
+          <button 
+            class="ai-model-btn text-white cursor-pointer text-left transition-all duration-600 hover:text-gray-300 py-2 px-4 leading-tight rounded-lg"
+            data-slide={index}
+          >
+            <span class="dash-indicator">- </span>{item.title}
+          </button>
+        ))}
+      </div>
+    </div>
+    
+    <!-- Main Content Container -->
+    <div class="flex-1">
+      <div id="ai-models-sections">
+        {data.map((item, index) => (
+         <section 
+  id={`ai-model-section-${index}`} 
+  class="w-full flex flex-col items-center justify-center gap-4 sm:gap-3 md:gap-5 lg:gap-8 px-2 sm:px-4 md:px-6 lg:px-8 py-6 sm:py-20 md:py-16"
+>
+  <!-- Section Heading -->
+  <SectionHeading class="text-xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-7xl text-center font-light">
+    {item.title}
+  </SectionHeading>
+
+  <div class="flex flex-col items-center gap-1 sm:gap-3 md:gap-5 lg:gap-8 w-full">
+    
+    <!-- Content Description -->
+    <div class="flex flex-col sm:flex-row justify-between gap-1 sm:gap-3 md:gap-5 w-full max-w-3xl">
+      <p class="text-center sm:text-left text-sm sm:text-base md:text-lg flex-1">
+        {item.tagline}
+      </p>
+      <p class="text-center sm:text-left text-sm sm:text-base md:text-lg flex-1">
+        {item.description}
+      </p>
+    </div>
+    
+    <!-- Video -->
+    <div class="w-full flex justify-center">
+      <video
+        src={getMediaUrl(item.video)}
+        class="w-full max-w-[250px] sm:max-w-sm md:max-w-md lg:max-w-2xl h-auto object-contain"
+       
+        muted
+        autoplay
+        loop
+      ></video>
+    </div>
+  </div>
+
+  <!-- CTA -->
+  <a href={`/ai-solutions/${item.slug}`} class="mt-2 sm:mt-4">
+    <Button class="text-white border-white hover:bg-white hover:text-dark text-xs sm:text-base px-3 sm:px-6 py-1.5 sm:py-3">
+      Learn More
+    </Button>
+  </a>
+</section>
+
+        ))}
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Wait for DOM to be ready
+  document.addEventListener('DOMContentLoaded', function() {
+    const sections = Array.from(document.querySelectorAll('#ai-models-sections > section')) as HTMLElement[];
+    const buttons = Array.from(document.querySelectorAll('.ai-model-btn')) as HTMLElement[];
+
+    // Click → smooth scroll to section
+    buttons.forEach((button, index) => {
+      button.addEventListener('click', () => {
+        const target = document.getElementById(`ai-model-section-${index}`);
+        target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+
+    // IntersectionObserver → update active state while scrolling
+    const updateActive = (activeIndex: number) => {
+      buttons.forEach((btn, i) => {
+        const dash = btn.querySelector('.dash-indicator') as HTMLElement | null;
+        if (i === activeIndex) {
+          btn.classList.add('text-white', 'active');
+          btn.classList.remove('text-gray-400');
+          if (dash) dash.style.display = 'inline';
+        } else {
+          btn.classList.add('text-gray-400');
+          btn.classList.remove('text-white', 'active');
+          if (dash) dash.style.display = 'none';
+        }
+      });
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+      let topEntry = entries
+        .filter(e => e.isIntersecting)
+        .sort((a, b) => (b.intersectionRatio - a.intersectionRatio))[0];
+      if (!topEntry) return;
+      const id = (topEntry.target as HTMLElement).id;
+      const index = sections.findIndex(s => s.id === id);
+      if (index >= 0) updateActive(index);
+    }, { threshold: [0.5, 0.75] });
+
+    sections.forEach(section => observer.observe(section));
+
+    // Initialize first active state
+    if (buttons.length > 0) {
+      updateActive(0);
+    }
+  });
+</script>

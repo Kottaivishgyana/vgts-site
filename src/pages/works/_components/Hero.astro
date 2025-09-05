@@ -1,0 +1,33 @@
+---
+import type { IWorksPageLanding } from "@api/pages/types";
+import SectionHeading from "@components/SectionHeading.astro";
+import { RichText } from "@components/RichText";
+
+interface Props {
+  data: IWorksPageLanding;
+}
+
+const { data } = Astro.props as Props;
+---
+ <!-- Hero / Intro -->
+ <section class="bg-white   container mx-auto ">
+  <div class="lg:py-32 py-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid lg:grid-cols-2 gap-8 lg:gap-16 items-end">
+        {/* Left Column - Heading */}
+        <div>
+          <SectionHeading class="lg:text-8xl text-5xl font-light text-gray-900 leading-tight">
+             {data.title}
+          </SectionHeading>
+        </div>
+
+       <!-- Right Column - Description -->
+      <div class="lg:pt-8">
+        <RichText data={data.Description} />
+      </div>
+      </div>
+    </div>
+  </div>
+  
+
+  </section>

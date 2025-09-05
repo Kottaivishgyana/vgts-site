@@ -1,0 +1,71 @@
+---
+import { generateRandomId, getMediaUrl } from "@utils/index";
+import type { IWork } from "@api/masters/types";
+
+const uniqueId = generateRandomId(6);
+
+interface Props {
+  data: IWork;
+}
+
+const { data }: Props = Astro.props;
+---
+
+<astro-works-video data-id={uniqueId}>
+  <div class="flex group relative w-full h-full" id={`works-video-${uniqueId}`}>
+    <video
+ 
+      playsinline
+      class="w-full h-full object-cover"
+      muted
+      loop
+      poster={getMediaUrl(data.video?.videoPoster)}
+    >
+      <source src={getMediaUrl(data.video)} type={data.video?.mimeType} />
+      Your browser does not support the video tag.
+    </video>
+    <div
+      class="absolute pointer-events-none duration-300 top-0 left-0 bg-gradient-to-t from-black/70 to-transparent w-full h-full flex items-end"
+    >
+      <div class="flex p-2 xs:p-3 sm:p-4 md:p-6 lg:p-8 xl:p-10 w-full h-full flex-col justify-between">
+        <div class="flex gap-x-1 xs:gap-x-2 sm:gap-x-3 w-full justify-end">
+          {
+            data.tags.map((el) => (
+              <span class="py-0.5 xs:py-1 px-1.5 xs:px-2 sm:px-3 md:px-4 lg:px-6 border rounded-full border-white text-white text-[10px] xs:text-xs sm:text-sm md:text-base lg:text-lg">
+                {el.tag}
+              </span>
+            ))
+          }
+        </div>
+        <div class="flex flex-col">
+          <span class="text-white text-xs xs:text-sm sm:text-lg md:text-xl lg:text-2xl xl:text-3xl 2xl:text-4xl leading-tight sm:leading-normal"
+            >{data.shortDescription}</span
+          >
+          <h2 class="text-neutral-400 text-[10px] xs:text-xs sm:text-sm md:text-base lg:text-lg xl:text-xl 2xl:text-2xl mt-1 xs:mt-2 sm:mt-3 md:mt-4 lg:mt-5">{data.name}</h2>
+        </div>
+      </div>
+    </div>
+  </div>
+</astro-works-video>
+
+<script>
+  class AstroWorksVideo extends HTMLElement {
+    connectedCallback() {
+      const uniqueId = this.dataset.id;
+
+      const videoCont = document.getElementById(`works-video-${uniqueId}`);
+      const videoEl = videoCont?.querySelector("video");
+      videoEl!.currentTime = 1;
+
+      videoCont?.addEventListener("mouseenter", () => {
+        videoEl?.play();
+      });
+
+      videoCont?.addEventListener("mouseleave", () => {
+        videoEl?.pause();
+      });
+    }
+  }
+
+  customElements.define("astro-works-video", AstroWorksVideo);
+</script>

@@ -1,0 +1,79 @@
+@import "tailwindcss";
+@import "./font.css";
+
+
+@theme {
+  --color-dark: oklch(0.2308 0 0);
+}
+
+body {
+  font-family: "Sequel Sans", sans-serif;
+  font-weight: 300;
+
+  @apply tracking-wide text-dark;
+}
+
+.flickity-page-dots {
+  @apply hidden;
+}
+
+.flickity-button {
+  background: transparent !important;
+  color: var(--color-neutral-500) !important;
+  outline: none !important;
+  border: none !important;
+  box-shadow: none !important;
+
+  @apply w-8 h-8;
+}
+
+.flickity-button:hover {
+  color: white !important;
+}
+
+#client-stories-carousel .flickity-button.next {
+  @apply lg:translate-x-[200%];
+}
+#client-stories-carousel .flickity-button.previous {
+  @apply lg:-translate-x-[200%];
+}
+
+#client-stories-carousel .flickity-page-dot {
+  @apply bg-neutral-700;
+}
+
+#client-stories-carousel .flickity-page-dot.is-selected {
+  @apply bg-neutral-300;
+}
+
+#client-stories-carousel .flickity-page-dots {
+  @apply -bottom-10;
+}
+
+.container {
+  @apply px-5 ;
+}
+
+#works-mobile-carousel .flickity-button {
+  @apply hidden;
+}
+
+.btn.dark {
+  @apply border-white text-white hover:bg-white hover:text-dark;
+}
+
+.btn.md .arrow {
+  @apply w-8 h-8;
+}
+
+.btn.lg .arrow {
+  @apply w-10 h-10;
+}
+
+.btn.md {
+  @apply pl-6 pr-4 py-1 text-base;
+}
+
+.btn.lg {
+  @apply pl-8 pr-6 py-2 text-lg;
+}

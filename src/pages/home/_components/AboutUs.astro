@@ -1,0 +1,85 @@
+---
+import Button from "@components/Button/index.astro";
+import SectionHeading from "@components/SectionHeading.astro";
+import type { IHomePage } from "@api/pages/types";
+import { getMediaUrl } from "@utils/index";
+import { getLink } from "@utils/index";
+
+interface Props {
+  data: IHomePage["about"];
+}
+
+const { data }: Props = Astro.props;
+---
+
+<div class="container mx-auto lg:py-40 py-10 flex flex-col">
+  <SectionHeading>{data.heading}</SectionHeading>
+  <div class="grid grid-cols-12 lg:mt-24 mt-10 lg:gap-y-0 gap-y-10">
+    <div class="lg:col-span-3 col-span-12 order-2 lg:order-1">
+      <img
+        loading="lazy"
+        src={getMediaUrl(data.leftImage)}
+        alt={data.leftImage.alt || "about-vishgyana"}
+        class="w-full h-auto object-cover about_image lg:max-h-max max-h-[400px]"
+      />
+    </div>
+    <div
+      class="lg:col-span-6 col-span-12 flex flex-col px-0 lg:px-24 order-1 lg:order-2"
+    >
+      <span id="about_description" class="lg:text-xl text-lg leading-relaxed"
+        >{data.description}</span
+      >
+      <a href={getLink(data.cta.link)}>
+        <Button class="lg:mt-10 mt-5">{data.cta.label}</Button>
+      </a>
+    </div>
+    <div class="col-span-3 lg:flex hidden order-3">
+      <img
+        loading="lazy"
+        src={getMediaUrl(data.rightImage)}
+        alt={data.rightImage.alt || "about-vgts"}
+        class="w-full h-auto object-cover about_image lg:max-h-max max-h-[400px]"
+      />
+    </div>
+  </div>
+</div>
+
+<script>
+  import gsap from "gsap";
+  import { ScrollTrigger } from "gsap/ScrollTrigger";
+  import { SplitText } from "gsap/SplitText";
+
+  gsap.registerPlugin(SplitText, ScrollTrigger);
+
+  window.addEventListener("load", () => document.fonts.ready.then(animate));
+
+  function animate() {
+    const descriptionSplit = new SplitText("#about_description", {
+      type: "words",
+    });
+
+    gsap.from(descriptionSplit.words, {
+      opacity: 0.2,
+      ease: "none",
+      stagger: 0.05,
+      scrollTrigger: {
+        trigger: "#about_description",
+        start: "top 60%",
+        end: "bottom 50%",
+        scrub: true,
+      },
+    });
+
+    gsap.from(".about_image", {
+      duration: 0.5,
+      ease: "power1.out",
+      filter: "blur(5px)",
+      stagger: 0.1,
+      scrollTrigger: {
+        trigger: ".about_image",
+        start: "top 70%",
+        end: "bottom 50%",
+      },
+    });
+  }
+</script>

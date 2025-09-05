@@ -1,0 +1,53 @@
+---
+import VideoCard from "./VideoCard.astro";
+import MobileCarousel from "./MobileCarousel.astro";
+import SectionHeading from "@components/SectionHeading.astro";
+import type { IHomePage } from "@api/pages/types";
+import cn from "@utils/index";
+
+interface Props {
+  data: IHomePage["works"];
+}
+
+const { data }: Props = Astro.props;
+---
+
+<div class="flex w-full bg-dark text-white">
+  <div class="container mx-auto px-4 sm:px-5 py-22 sm:py-8 md:py-12 lg:py-16 xl:py-20 2xl:py-24 flex flex-col">
+    <SectionHeading>{data.heading}</SectionHeading>
+    
+    <!-- Desktop Grid (lg and above) -->
+    <div class="grid-cols-12 gap-4 sm:gap-6 lg:gap-8 xl:gap-10 mt-6 sm:mt-8 md:mt-12 lg:mt-16 xl:mt-20 2xl:mt-24 hidden lg:grid">
+      {
+        data.list.slice(0, 5).map((el, i) => (
+          <div
+            class={cn("h-[500px] xl:h-[600px] 2xl:h-[720px] transition-all duration-300", {
+              "col-span-12": i == 2,
+              "col-span-7": [0, 3].includes(i),
+              "col-span-5": [1, 4].includes(i),
+            })}
+          >
+            <VideoCard data={el} />
+          </div>
+        ))
+      }
+    </div>
+
+    <!-- Tablet Grid (md to lg) -->
+    <div class="grid-cols-6 gap-3 sm:gap-4 md:gap-6 mt-6 sm:mt-8 md:mt-12 lg:mt-16 hidden md:grid lg:hidden">
+      {
+        data.list.slice(0, 6).map((el, i) => (
+          <div class={cn("h-[300px] sm:h-[350px] md:h-[450px] transition-all duration-300", {
+            "col-span-6": i == 0,
+            "col-span-3": [1, 2, 3, 4, 5].includes(i),
+          })}>
+            <VideoCard data={el} />
+          </div>
+        ))
+      }
+    </div>
+
+    <!-- Mobile Carousel (below md) -->
+    <MobileCarousel data={data.list} />
+  </div>
+</div>

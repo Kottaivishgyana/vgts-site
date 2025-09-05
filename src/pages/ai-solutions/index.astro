@@ -1,0 +1,23 @@
+---
+import MainLayout from "@layouts/MainLayout/index.astro";
+import Landing from "./_components/Landing.astro";
+import Description from "./_components/Description.astro";
+import { pages } from "@api/index";
+import { masters } from "@api/index";
+import AIModels from "./_components/AIModels.astro";
+import CaseStudies from "../services/[slug]/_components/CaseStudies/index.astro";
+import CTABanner from "@components/CTABanner.astro";
+import Insights from "@pages/home/_components/Insights.astro";
+// const title = "ai-solution";
+const data = await pages.getAiSolutionPage();
+const aiModelsData = await masters.aiModels.getAll();
+---
+
+<MainLayout title={data.SEO.title} description={data.SEO.description}>
+    <Landing data={data.landing} />
+    <Description data={data.content} />
+    <AIModels data={aiModelsData.docs || []} />
+    <CaseStudies data={data.caseStudies?.works || []} />
+    <CTABanner />
+    <Insights />
+</MainLayout>

@@ -1,0 +1,38 @@
+---
+import MainLayout from "@layouts/MainLayout/index.astro";
+import { masters } from "@api/index";
+import type { IAiModel } from "@api/masters/types";
+import Hero from "./_components/Hero.astro";
+import Description from "./_components/Description.astro";
+import Features from "./_components/Features.astro";
+import Insights from "@pages/home/_components/Insights.astro";
+import CaseStudies from "@pages/services/[slug]/_components/CaseStudies/index.astro";
+import OtherAISolutions from "./_components/OtherAISolutions.astro";
+import CTABanner from "@components/CTABanner.astro";
+export async function getStaticPaths() {
+  const aiModels = await masters.aiModels.getAllSlugs();
+  return aiModels.map((model) => ({
+    params: { slug: model.slug },
+    props: { slug: model.slug },
+  }));
+}
+
+const { slug } = Astro.params;
+const data: IAiModel = await masters.aiModels.getBySlug(slug!);
+const slugs = await masters.aiModels.getAllSlugs();
+if (!data) {
+  return Astro.redirect('/404');
+}
+
+const title = data.title;
+---
+
+<MainLayout title={title} description={data.tagline}>
+  <Hero data={data} />
+  <Description data={data} />
+  <Features data={data} />
+  <CaseStudies data={data?.works || []} />
+  <OtherAISolutions data={slugs.filter((el) => el.slug !== slug)} />
+  <CTABanner />
+  <Insights />
+</MainLayout>

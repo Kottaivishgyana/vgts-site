@@ -1,0 +1,69 @@
+---
+import type { IProductsPageContentSection } from "@api/pages/types";
+import { RichText } from "@components/RichText";
+const { data } = Astro.props as { data: IProductsPageContentSection };
+---
+
+<div class=" bg-dark text-white mx-auto flex flex-col lg:py-40 py-10">
+  <div class="grid grid-cols-10 container mx-auto">
+    <h3
+      id="sd_title"
+      class="text-4xl lg:text-6xl leading-tight col-span-12 lg:col-span-6"
+    >
+    {data.tagline}
+    </h3>
+    <div class="col-span-4 hidden lg:flex"></div>
+    <div class="col-span-4 hidden lg:flex"></div>
+    <span class="col-span-12 lg:col-span-6 flex flex-col mt-10 lg:mt-26">
+      <span
+        id="sd_description"
+        class="text-xl lg:text-2xl font-light leading-relaxed"
+      >
+      <RichText data={data.details} />
+      </span>
+    </span>
+  </div>
+</div>
+
+<script>
+  import gsap from "gsap";
+  import { ScrollTrigger } from "gsap/ScrollTrigger";
+  import { SplitText } from "gsap/SplitText";
+
+  gsap.registerPlugin(ScrollTrigger, SplitText);
+
+  window.addEventListener("load", () => document.fonts.ready.then(animate));
+
+  function animate() {
+    const titleSplit = new SplitText("#sd_title", { type: "words" });
+
+    gsap.from(titleSplit.words, {
+      opacity: 0,
+      duration: 0.3,
+      transform: "scale(1.2 , 1.2)",
+      ease: "power1.out",
+      filter: "blur(10px)",
+      stagger: 0.05,
+      scrollTrigger: {
+        trigger: "#sd_title",
+        start: "top 70%",
+      },
+    });
+
+    const descriptionSplit = new SplitText("#sd_description", {
+      type: "words",
+    });
+
+    gsap.from(descriptionSplit.words, {
+      opacity: 0.2,
+      ease: "none",
+      stagger: 0.05,
+      scrollTrigger: {
+        trigger: "#sd_description",
+        start: "top 70%",
+        end: "bottom 50%",
+        scrub: true,
+      },
+    });
+  }
+</script>

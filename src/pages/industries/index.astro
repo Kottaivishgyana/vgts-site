@@ -1,0 +1,30 @@
+---
+import MainLayout from "@layouts/MainLayout/index.astro";
+
+import Landing from "@pages/industries/_components/Landing.astro";
+import List from "@pages/industries/_components/List.astro";
+import CTABanner from "@components/CTABanner.astro";
+import Insights from "@pages/home/_components/Insights.astro";
+// const { title = "industries" } = Astro.props;
+import CaseStudies from "@pages/services/[slug]/_components/CaseStudies/index.astro";
+import OurServices from "@pages/industries/_components/OurServices.astro";
+import { masters } from "@api/index";
+import { getIndustriesPage } from "@api/pages";
+import { industries } from "@api/masters";
+const data = await getIndustriesPage();
+const industriesData = await industries.getAll();
+const industryDocs = industriesData.docs;
+const servicesData = await masters.services.getAll();
+---
+
+
+<MainLayout title={data.SEO.title} description={data.SEO.description}>
+
+<Landing data={data.landing}/>
+<List data={industryDocs} />
+<CaseStudies data={data.caseStudies?.works || []} />
+<OurServices  data={servicesData.docs || []}/>
+<CTABanner />
+<Insights />
+
+</MainLayout>

@@ -1,0 +1,123 @@
+---
+import SectionHeading from "@components/SectionHeading.astro";
+import type {ICareerPageLanding} from "@api/pages/types";
+import { getMediaUrl } from "@utils/index";
+import { RichText } from "@components/RichText";
+
+interface Props{
+  data:ICareerPageLanding
+}
+
+const {data}=Astro.props as Props;
+
+
+---
+ <!-- Hero / Intro -->
+  <section class="bg-white min-h-0 md:min-h-screen mt-10 container mx-auto">
+    <div class=" mx-auto lg:py-32 py-10 px-8 container">
+      <div class="flex flex-col md:flex-row justify-between items-start mb-20">
+        <!-- Title -->
+        <SectionHeading class="max-w-xl">
+          <RichText data={data.title}/>
+          
+          </SectionHeading>
+        <p class="text-2xl leading-relaxed max-w-xl mt-12">
+          {data.topDescription}
+        </p>
+      </div>
+
+      <!-- carousel container in small screen -->
+      <div class="hidden md:grid grid-cols-3 gap-8 mb-8 md:mb-20">
+        <div class="space-y-8">
+          <img
+            src={getMediaUrl(data.images[0])}
+            alt={data.images[0].alt || "Office party"}
+            class="w-full h-80 object-cover"
+          />
+          <img
+            src={getMediaUrl(data.images[1])}
+            alt={data.images[1].alt || "Outdoor group"}
+            class="w-3/4 h-80 object-cover justify-self-end"
+          />
+        </div>
+        <div>
+          <img
+            src={getMediaUrl(data.images[2])}
+            alt={data.images[2].alt || "Celebration setup"}
+            class="w-full object-cover"
+          />
+        </div>
+        <div class="space-y-8">
+          <img
+            src={getMediaUrl(data.images[3])}
+            alt={data.images[3].alt || "Surfers on beach"}
+            class="w-full h-50 object-cover"
+          />
+          <img
+            src={getMediaUrl(data.images[4])}
+            alt={data.images[4].alt || "Hiking coastal terrain"}
+            class="w-full h-50 object-cover"
+          />
+        </div>
+        <p class="text-2xl text-start max-w-2xl ml-20 col-start-2 col-span-2">
+          {data.bottomDescription}
+        </p>
+      </div>
+      <!-- Mobile carousel -->
+      <div class="block md:hidden">
+        <div
+          class="carousel"
+          data-flickity='{"wrapAround": true, "autoPlay": 2000, "pageDots": false, "contain": true, "cellAlign": "left", "prevNextButtons": false }'
+        >
+          <!-- Slide 1 -->
+          <div class="carousel-cell" style="margin-right: 1rem;">
+            <img
+              src={getMediaUrl(data.images[0])}
+              alt={data.images[0].alt || "Office party"}
+              class="w-full h-80 object-cover"
+            />
+          </div>
+
+          <!-- Slide 2 -->
+          <div class="carousel-cell" style="margin-right: 1rem;">
+            <img
+              src={getMediaUrl(data.images[1])}
+              alt={data.images[1].alt || "Outdoor group"}
+              class="w-full h-80 object-cover"
+            />
+          </div>
+
+          <!-- Slide 3 -->
+          <div class="carousel-cell" style="margin-right: 1rem;">
+            <img
+              src={getMediaUrl(data.images[2])}
+              alt={data.images[2].alt || "Celebration setup"}
+              class="w-full object-cover"
+            />
+          </div>
+
+          <!-- Slide 4 -->
+          <div class="carousel-cell" style="margin-right: 1rem;">
+            <img
+              src={getMediaUrl(data.images[3])}
+              alt={data.images[3].alt || "Surfers on beach"}
+              class="w-full h-50 object-cover"
+            />
+          </div>
+
+          <!-- Slide 5 -->
+          <div class="carousel-cell" style="margin-right: 1rem;">
+            <img
+              src={getMediaUrl(data.images[4])}
+              alt={data.images[4].alt || "Hiking coastal terrain"}
+              class="w-full h-50 object-cover"
+            />
+          </div>
+        </div>
+        <!-- Mobile-only text below carousel -->
+        <p class="mt-6 text-start text-lg px-1 max-w-xl">
+          {data.bottomDescription}
+        </p>
+      </div>
+    </div>
+  </section>

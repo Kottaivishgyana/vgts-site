@@ -1,0 +1,247 @@
+---
+import VgtsLogo from "@icons/VgtsLogo.astro";
+import Button from "@components/Button/index.astro";
+import Cross from "@icons/Cross.astro";
+import { getHomepageMetrics } from "@api/pages";
+import { blocks } from "@api/blocks";
+import { getMediaUrl } from "@utils/index";
+import { masters } from "@api/index";
+
+const { metrics } = await getHomepageMetrics();
+const clientStories = await blocks.getClientStories();
+const { clients } = await blocks.getClientsGrid();
+const { docs: blogs } = await masters.blogs.getAll();
+---
+
+<div
+  class="fixed top-0 left-0 w-full h-screen text-white bg-dark z-[1000] translate-x-full transition-all duration-400 ease-out group-data-[sider-open=true]/header_container:translate-x-0"
+>
+  <div class="container mx-auto py-5">
+    <div class="flex w-full justify-between">
+      <a href="/">
+        <VgtsLogo class={"h-9 w-auto text-white"} />
+      </a>
+
+      <div class="flex items-center gap-x-5">
+        <a href="/contact-us">
+          <Button class={"dark"}>LET'S TALK</Button>
+        </a>
+        <button id="header_sm_close_btn" class="text-white cursor-pointer">
+          <Cross class="w-8 h-8" />
+        </button>
+      </div>
+    </div>
+    <div
+      data-selected="Impact"
+      id="sm_grid_container"
+      class="grid-cols-2 w-full items-center h-[calc(100vh-64px)] group hidden lg:grid"
+    >
+      <div class="flex flex-col col-span-1 gap-y-8">
+        {
+          ["Impact", "Testimonials", "Clients", "Blogs"].map((item) => (
+            <span
+              data-id={item}
+              data-selected={item === "Impact"}
+              class={`text-8xl text-neutral-500 cursor-pointer sm-items data-[selected=true]:text-white`}
+            >
+              {item}
+            </span>
+          ))
+        }
+      </div>
+      <div class="col-span-1 relative">
+        <!-- Impact Content  -->
+        <div
+          class="absolute top-1/2 left-1/2 -translate-x-1/2 transition-all duration-300 -translate-y-1/2 flex flex-col w-full group-data-[selected=Impact]:opacity-100 opacity-0 pointer-events-none group-data-[selected=Impact]:pointer-events-auto"
+        >
+          {
+            metrics.metrics.map((el) => (
+              <div class="flex w-full justify-between items-center border-b border-b-neutral-500 pb-5 mb-5">
+                <span class="text-2xl">{el.label}</span>
+                <span class="text-9xl">{el.value}</span>
+              </div>
+            ))
+          }
+        </div>
+
+        <!-- Testimonials Content  -->
+        <div
+          class="absolute top-1/2 left-1/2 -translate-x-1/2 transition-all duration-300 -translate-y-1/2 flex w-full flex-col group-data-[selected=Testimonials]:opacity-100 opacity-0 pointer-events-none group-data-[selected=Testimonials]:pointer-events-auto"
+        >
+          <span
+            class="w-full text-2xl leading-relaxed pb-5 border-b border-b-neutral-500 mb-5"
+            id="client-stories-sm-text"
+          >
+            {clientStories.list.map((el) => <span>{el.review}</span>)}
+          </span>
+          <div class="w-full px-20" id="client-stories-sm-carousel">
+            {
+              clientStories.list.map((el) => (
+                <div class="flex gap-x-10 items-end w-full">
+                  <img
+                    loading="lazy"
+                    src={getMediaUrl(el.authorImage)}
+                    alt={el.authorImage.alt || el.author}
+                    class="w-auto h-64 object-contain"
+                  />
+                  <div class="flex flex-col items-start">
+                    <img
+                      loading="lazy"
+                      src={getMediaUrl(el.logo)}
+                      alt={el.logo.alt || el.author}
+                      class="w-auto h-8"
+                    />
+                    <span class="text-2xl mt-5">{el.author}, </span>
+                    <span class="text-neutral-500 mt-1">
+                      {el.authorDesignation}
+                    </span>
+                  </div>
+                </div>
+              ))
+            }
+          </div>
+        </div>
+
+        <!-- Our Clients Content  -->
+        <div
+          class="absolute top-1/2 left-1/2 -translate-x-1/2 transition-all duration-300 -translate-y-1/2 flex flex-col w-full group-data-[selected=Clients]:opacity-100 opacity-0 pointer-events-none group-data-[selected=Impact]:pointer-events-auto"
+        >
+          <div class="grid grid-cols-12 w-full lg:gap-5 gap-3">
+            {
+              clients.slice(0, 12).map((el) => (
+                <div class="col-span-6 lg:col-span-3 flex items-center justify-center lg:py-10 py-8 bg-neutral-800">
+                  <img
+                    src={getMediaUrl(el.image)}
+                    alt={el.image.alt || el.name}
+                    class="w-full h-6 lg:h-10 object-contain"
+                  />
+                </div>
+              ))
+            }
+          </div>
+        </div>
+
+        <!-- Insights Content  -->
+        <div
+          class="absolute top-1/2 left-1/2 -translate-x-1/2 transition-all duration-300 -translate-y-1/2 flex w-full flex-col group-data-[selected=Blogs]:opacity-100 opacity-0 pointer-events-none group-data-[selected=Blogs]:pointer-events-auto"
+        >
+          <div id="insights-sm-carousel" class="w-full px-10 h-max">
+            {
+              blogs.slice(0, 10).map((el) => (
+                <div class="flex flex-col w-1/2 px-5">
+                  <img
+                    loading="lazy"
+                    src={getMediaUrl(el.image)}
+                    alt={el.image.alt || el.title}
+                    class="w-full object-cover h-[300px]"
+                  />
+                  <div class="flex w-full mt-5 justify-between">
+                    <span class="px-5 py-1 rounded-full border text-sm">
+                      {el.category.title}
+                    </span>
+                    <span>{el.infoText}</span>
+                  </div>
+                  <span class="text-xl mt-5">{el.title}</span>
+                </div>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="flex flex-col items-center gap-y-10 pt-20">
+      {
+        [
+          {
+            label: "Home",
+            href: "/",
+          },
+          {
+            label: "Services",
+            href: "/services",
+          },
+          {
+            label: "Industries",
+            href: "/industries",
+          },
+          {
+            label: "Works",
+            href: "/works",
+          },
+          {
+            label: "About Us",
+            href: "/about-us",
+          },
+          {
+            label: "Career",
+            href: "/careers",
+          },
+        ].map((el) => (
+          <a href={el.href}>
+            <span class="text-4xl">{el.label}</span>
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</div>
+
+<script>
+  const siderMenuCloseButton = document.getElementById("header_sm_close_btn");
+  const siderMenu = document.getElementById("header_container");
+
+  siderMenuCloseButton?.addEventListener("click", () => {
+    siderMenu?.setAttribute("data-sider-open", "false");
+  });
+
+  import "flickity/css/flickity.css";
+  import Flickity from "flickity";
+
+  const textFlkty = new Flickity("#client-stories-sm-text", {
+    cellAlign: "center",
+    pageDots: false,
+    prevNextButtons: false,
+    wrapAround: true,
+    draggable: false,
+    freeScroll: false,
+  });
+
+  new Flickity("#client-stories-sm-carousel", {
+    cellAlign: "center",
+    on: {
+      change: (i) => {
+        textFlkty.select(i);
+      },
+    },
+    autoPlay: 3000,
+    wrapAround: true,
+    draggable: false,
+    freeScroll: false,
+  });
+
+  new Flickity("#insights-sm-carousel", {
+    cellAlign: "center",
+    pageDots: true,
+    // prevNextButtons: false,
+    wrapAround: true,
+    draggable: false,
+    freeScroll: false,
+    groupCells: 2,
+  });
+
+  const smGridContainer = document.getElementById("sm_grid_container");
+  const smItems = document.querySelectorAll(".sm-items");
+
+  smItems.forEach((item) => {
+    item.addEventListener("click", () => {
+      document
+        .querySelector(".sm-items[data-selected=true]")
+        ?.setAttribute("data-selected", "false");
+      item?.setAttribute("data-selected", "true");
+      smGridContainer?.setAttribute(
+        "data-selected",
+        item?.getAttribute("data-id") || "",
+      );
+    });
+  });
+</script>

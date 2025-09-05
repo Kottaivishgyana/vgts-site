@@ -1,0 +1,92 @@
+---
+import SectionHeading from "@components/SectionHeading.astro";
+import type { ICareerWhatWeBelieveSection } from "@api/pages/types";
+
+interface Props {
+  data: ICareerWhatWeBelieveSection;
+}
+
+const { data } = Astro.props as Props;
+---
+
+<!-- What we believe section -->
+<section class="container mx-auto lg:py-32 py-10 px-8 overflow-hidden">
+  <!-- Top Heading and Description -->
+  <div class="flex flex-col md:flex-row justify-between items-start gap-6 md:gap-16 mb-20">
+    <SectionHeading class="flex-1 max-w-xl">{data.heading}</SectionHeading>
+    <p class="text-2xl leading-relaxed max-w-2xl flex-1 md:mt-0 mt-6">
+      {data.description}
+    </p>
+  </div>
+
+  <!-- Beliefs Grid -->
+  <div class="grid max-w-5xl gap-16 place-self-end">
+    <!-- First Row -->
+    <div id="team" class="flex flex-col md:flex-row gap-8 md:gap-16 border-b border-gray-200 pb-16">
+      {
+        data.list.slice(0, 2).map((item, index) => (
+          <div class="flex-1" key={index}>
+            <div class="flex items-start mb-8">
+              <h3 class="text-4xl">{item.title}</h3>
+              <sup class="text-2xl text-gray-400 ml-2">0{index + 1}</sup>
+            </div>
+            <p class="text-xl leading-relaxed">{item.description}</p>
+          </div>
+        ))
+      }
+    </div>
+
+    <!-- Second Row -->
+    <div id="team" class="flex flex-col md:flex-row gap-8 md:gap-16 border-b border-gray-200 pb-16">
+      {
+        data.list.slice(2, 4).map((item, index) => (
+          <div class="flex-1" key={index + 2}>
+            <div class="flex items-start mb-8">
+              <h3 class="text-4xl">{item.title}</h3>
+              <sup class="text-2xl text-gray-400 ml-2">0{index + 3}</sup>
+            </div>
+            <p class="text-xl leading-relaxed">{item.description}</p>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<script is:inline>
+  if (!window.gsap) {
+    const gsapScript = document.createElement('script');
+    gsapScript.src = 'https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js';
+    document.head.appendChild(gsapScript);
+
+    const scrollTriggerScript = document.createElement('script');
+    scrollTriggerScript.src = 'https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js';
+    document.head.appendChild(scrollTriggerScript);
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    function animateCards() {
+      if (window.gsap && window.ScrollTrigger) {
+        gsap.registerPlugin(ScrollTrigger);
+
+        gsap.utils.toArray('#team').forEach((card) => {
+          gsap.from(card, {
+            opacity: 1,
+            x: '50%',
+            filter: 'blur(10px)',
+            scrollTrigger: {
+              trigger: card,
+              start: 'top 80%',
+              end: 'top 40%',
+              scrub: true,
+            }
+          });
+        });
+      } else {
+        setTimeout(animateCards, 100);
+      }
+    }
+
+    animateCards();
+  });
+</script>

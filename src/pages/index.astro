@@ -1,0 +1,50 @@
+---
+import MainLayout from "@layouts/MainLayout/index.astro";
+import Landing from "./home/_components/Landing.astro";
+import Metrics from "./home/_components/Metrics.astro";
+import ShowReel from "./home/_components/ShowReel.astro";
+import Services from "./home/_components/Services.astro";
+import SelectedWorks from "./home/_components/SelectedWorks/index.astro";
+import AboutUs from "./home/_components/AboutUs.astro";
+import AISolutions from "./home/_components/AISolutions.astro";
+import Clients from "./home/_components/Clients.astro";
+import Product from "./home/_components/Product.astro";
+// import Expertise from "./home/_components/Expertise.astro";
+import Expertise from "./home/_components/ExpertiseV2.astro";
+import OurClients from "./home/_components/OurClients.astro";
+import ClientStories from "./home/_components/ClientStories.astro";
+import Insights from "./home/_components/Insights.astro";
+import { pages } from "@api/index";
+import CTABanner from "@components/CTABanner.astro";
+import LandingV2 from "./home/_components/LandingV2.astro";
+import LandingV3 from "./home/_components/LandingV3.astro";
+
+const data = await pages.getHomePage();
+---
+
+<MainLayout
+  title="VGTS"
+  description="VGTS"
+  menuOffset={-(975 - 120)}
+  initialTheme="transparent"
+  showLoading={true}
+>
+  <Landing data={data.landing} />
+  <!-- <LandingV2 data={data.landing} /> -->
+  <!-- <LandingV3 data={data.landing} /> -->
+
+  <Clients />
+  <Metrics data={data.metrics} />
+  <ShowReel data={data.showreel} />
+  <Services data={data.services} />
+  <!-- <Servicesv2 data={data.services} /> -->
+  <SelectedWorks data={data.works} />
+  <AboutUs data={data.about} />
+  <AISolutions data={data["ai-solutions"]} />
+  <Product data={data.products} />
+  <Expertise data={data.expertise} />
+  <OurClients />
+  <ClientStories />
+  <CTABanner />
+  <Insights />
+</MainLayout>

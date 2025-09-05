@@ -1,0 +1,62 @@
+---
+import SectionHeading from "@components/SectionHeading.astro";
+import { blocks } from "@api/blocks";
+import { getMediaUrl } from "@utils/index";
+
+const data = await blocks.getClientsGrid();
+---
+
+<div class="container mx-auto lg:py-40 py-10 flex flex-col">
+  <div
+    class="flex w-full lg:justify-between lg:items-center lg:flex-row flex-col"
+  >
+    <SectionHeading>{data.heading}</SectionHeading>
+    <span
+      id="our_clients_description"
+      class="text-lg leading-relaxed max-w-[360px] lg:mt-0 mt-5"
+    >
+      {data.shortDescription}
+    </span>
+  </div>
+  <div class="grid grid-cols-12 w-full lg:gap-5 gap-3 mt-10 lg:mt-24">
+    {
+      data.clients.map((el) => (
+        <div class="col-span-6 lg:col-span-4 xl:col-span-3 flex items-center justify-center lg:py-16 py-10 bg-neutral-100">
+          <img
+            src={getMediaUrl(el.image)}
+            alt={el.image.alt || el.name}
+            class="w-full h-12 lg:h-20 object-contain"
+          />
+        </div>
+      ))
+    }
+  </div>
+</div>
+
+<script>
+  import gsap from "gsap";
+  import { ScrollTrigger } from "gsap/ScrollTrigger";
+  import { SplitText } from "gsap/SplitText";
+
+  gsap.registerPlugin(ScrollTrigger, SplitText);
+
+  window.addEventListener("load", () => document.fonts.ready.then(animate));
+
+  function animate() {
+    const descriptionSplit = new SplitText("#our_clients_description", {
+      type: "words",
+    });
+
+    gsap.from(descriptionSplit.words, {
+      opacity: 0.2,
+      ease: "none",
+      stagger: 0.05,
+      scrollTrigger: {
+        trigger: "#our_clients_description",
+        start: "top 50%",
+        end: "bottom 40%",
+        scrub: true,
+      },
+    });
+  }
+</script>

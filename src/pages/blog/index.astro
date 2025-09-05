@@ -1,0 +1,24 @@
+---
+import MainLayout from "@layouts/MainLayout/index.astro";
+import { getBlogPage } from "@api/pages";
+import { blogs as blogsApi, blogCategories as blogCategoriesApi } from "@api/masters";
+import BlogsList from "./_components/BlogsList.astro";
+import Landing from "./_components/Landing.astro";
+import CTABanner from "@components/CTABanner.astro";
+import Insights from "@pages/home/_components/Insights.astro";
+const blogPageData = await getBlogPage();
+const blogsData = await blogsApi.getAll();
+const categoriesData = await blogCategoriesApi.getAll();
+
+const blogDocs = blogsData.docs;
+const categoryDocs = categoriesData.docs;
+
+---
+
+<MainLayout title={blogPageData.SEO.title} description={blogPageData.SEO.description}>
+    <Landing data={blogPageData.landing} />
+    <!-- Blog List Section -->
+    <BlogsList data={{ blogs: blogDocs, categories: categoryDocs }} />
+    <CTABanner />
+    <Insights />
+</MainLayout>

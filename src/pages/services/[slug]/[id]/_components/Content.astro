@@ -1,0 +1,19 @@
+---
+import type { ISubService } from "@api/masters/types";
+import { RichText } from "@components/RichText";
+
+
+interface Props {
+  data: ISubService;
+}
+
+const { data } = Astro.props as Props;
+---
+
+<div class="flex w-full bg-dark text-white">
+  <div class="container mx-auto lg:py-40 py-10">
+    <div>
+      <RichText data={data.longDescription} />
+    </div>
+  </div>
+</div>

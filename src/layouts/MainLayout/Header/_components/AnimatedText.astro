@@ -1,0 +1,92 @@
+---
+import { generateRandomId } from "@utils/index";
+
+const uniqueId = generateRandomId(6);
+---
+
+<astro-nav-text data-id={uniqueId}>
+  <span class="py-6 px-1">
+    <div
+      id={`nav-text-${uniqueId}`}
+      class="relative flex group-data-[theme=dark]/header:after:bg-white after:bg-dark data-[active=true]:text-gray-500 data-[active=true]:after:bg-gray-500 data-[active=true]:after:scale-x-100 after:absolute after:h-0.5 after:w-full after:bottom-0 after:scale-x-0 after:origin-left hover:after:origin-right after:left-0 after:translate-y-full hover:after:scale-x-100 after:transition-all after:duration-500"
+    >
+      <div class="flex relative overflow-hidden">
+        <span id={`nav-text-${uniqueId}-1`}>
+          <slot />
+        </span>
+        <span class="absolute top-0 left-0" id={`nav-text-${uniqueId}-2`}>
+          <slot />
+        </span>
+      </div>
+    </div>
+  </span>
+</astro-nav-text>
+
+<script>
+  import gsap from "gsap";
+  import { SplitText } from "gsap/SplitText";
+  gsap.registerPlugin(SplitText);
+
+  class AstroNavText extends HTMLElement {
+    connectedCallback() {
+      const uniqueId = this.dataset.id;
+
+      window.addEventListener("load", function () {
+        if (uniqueId) animate(uniqueId);
+      });
+    }
+  }
+
+  customElements.define("astro-nav-text", AstroNavText);
+
+  function animate(uniqueId: string) {
+    const navText = document.getElementById(`nav-text-${uniqueId}`);
+
+    const navTextOne = document.getElementById(`nav-text-${uniqueId}-1`);
+    const navTextTwo = document.getElementById(`nav-text-${uniqueId}-2`);
+
+    let splitOne = SplitText.create(navTextOne, { type: "words, chars" });
+    let splitTwo = SplitText.create(navTextTwo, { type: "words, chars" });
+
+    gsap.set(splitTwo.chars, {
+      y: 30,
+      opacity: 0,
+    });
+
+    navText?.addEventListener("mouseenter", () => {
+      gsap.to(splitOne.chars, {
+        y: -30,
+        duration: 1,
+        ease: "power4.inOut",
+        stagger: 0.007,
+        opacity: 0,
+      });
+
+      gsap.to(splitTwo.chars, {
+        y: 0,
+        duration: 1,
+        ease: "power4.inOut",
+        stagger: 0.007,
+        opacity: 1,
+      });
+    });
+
+    navText?.addEventListener("mouseleave", () => {
+      gsap.to(splitTwo.chars, {
+        y: 30,
+        duration: 1,
+        ease: "power4.inOut",
+        stagger: 0.007,
+        opacity: 0,
+      });
+
+      gsap.to(splitOne.chars, {
+        y: 0,
+        duration: 1,
+        ease: "power4.inOut",
+        stagger: 0.007,
+        opacity: 1,
+      });
+    });
+  }
+</script>

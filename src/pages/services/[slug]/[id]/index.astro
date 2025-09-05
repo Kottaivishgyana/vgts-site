@@ -1,0 +1,36 @@
+---
+import SectionHeading from "@components/SectionHeading.astro";
+import MainLayout from "@layouts/MainLayout/index.astro";
+import Landing from "./_components/Landing.astro";
+import Content from "./_components/Content.astro";
+import Insights from "@pages/home/_components/Insights.astro";
+import ClientStories from "@pages/home/_components/ClientStories.astro";
+import { masters } from "@api/index";
+
+export async function getStaticPaths() {
+  const slugs = await masters.services.getAllSlugs();
+
+  return slugs
+    ?.map((el) =>
+      (el.subServices || []).map((ell) => ({
+        params: { slug: el.slug, id: ell.slug },
+      })),
+    )
+    .flat();
+}
+
+const { id } = Astro.params;
+
+const data = await masters.subServices.getBySlug(id);
+---
+
+<MainLayout
+  title={data.title}
+  description={data.shortDescription}
+  initialTheme="light"
+>
+  <Landing data={data} />
+  <Content data={data} />
+  <ClientStories />
+  <Insights />
+</MainLayout>

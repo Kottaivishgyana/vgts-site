@@ -1,0 +1,96 @@
+---
+import SectionHeading from "@components/SectionHeading.astro";
+import ArrowUpRight from "@icons/ArrowUpRight.astro";
+import type {ICareerPositionsSection} from "@api/pages/types";
+
+interface Props{
+  data:ICareerPositionsSection
+}
+
+const {data}=Astro.props as Props;
+
+---
+  <!-- Open Positions Section -->
+  <section class="bg-dark lg:py-32 py-10 px-8 overflow-hidden">
+    <div class="mx-auto container ">
+      <div class="flex mb-16">
+        <SectionHeading class="text-5xl text-white"
+          >{data.heading}</SectionHeading
+        >
+      </div>
+
+      <div class="space-y-8 max-w-6xl mx-auto">
+
+       {
+        data.list.map((item,index)=>{
+          return(
+          <a href={item.link} target="_blank" rel="noopener noreferrer" class="block job">
+          <div class="border-b border-gray-700 pb-8">
+            <div class="flex justify-between items-start">
+
+              
+              <div>
+                <h3 class="text-3xl text-white mb-4">{item.title}</h3>
+                <div class="flex flex-wrap gap-3">
+                  { (item.tags ?? []).map((t) => (
+                    <span class="px-4 py-2 border border-white text-white text-sm rounded-full">{t.tag}</span>
+                  )) }
+                </div>
+              </div>
+              <div class="text-white text-2xl place-self-center">
+                <ArrowUpRight class="w-15 h-15" />
+              </div>
+            </div>
+          </div>
+        </a>
+          )
+        })
+       }
+       
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    // GSAP & ScrollTrigger CDN
+    if (!window.gsap) {
+      const gsapScript = document.createElement('script');
+      gsapScript.src = 'https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js';
+      document.head.appendChild(gsapScript);
+      const scrollTriggerScript = document.createElement('script');
+      scrollTriggerScript.src = 'https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js';
+      document.head.appendChild(scrollTriggerScript);
+    }
+  
+    window.addEventListener('DOMContentLoaded', () => {
+      function animateCards() {
+        if (window.gsap && window.ScrollTrigger) {
+          gsap.registerPlugin(ScrollTrigger);
+  
+          gsap.utils.toArray('.job').forEach((card, i) => {
+            
+            // item 6
+          
+              gsap.from(card, {
+                opacity: 1,
+                x: '50%',
+                filter:'blur(10px)',
+                scrollTrigger: {
+                  trigger: card,
+                  start: 'top 80%',
+                  end: 'top 40%',
+                  scrub: true, 
+                }
+              });
+            
+  
+  
+          });
+        } else {
+          setTimeout(animateCards, 100);
+        }
+      }
+  
+      animateCards();
+    });
+  </script>

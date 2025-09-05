@@ -1,0 +1,159 @@
+---
+import cn from "@utils/index";
+import Button from "@components/Button/index.astro";
+import type { IService } from "@api/masters/types";
+import { getMediaUrl } from "@utils/index";
+
+interface Props {
+  services: IService[];
+}
+
+const { services } = Astro.props as Props;
+---
+
+<div class="flex w-full relative bg-dark text-white">
+  <div
+    id="si_container"
+    class="container mx-auto lg:py-40 py-10 lg:flex hidden"
+  >
+    <div class="grid w-full grid-cols-12">
+      <div class="flex flex-col col-span-5 pt-56">
+        {
+          services.map((el) => (
+            <div class="flex flex-col si_items py-40">
+              <h4 class="text-6xl w-2/3">{el.title}</h4>
+              <p class="text-xl mt-10">{el.shortDescription}</p>
+              {
+                el.subServices?.length ? (
+                  <div class="mt-6 grid gap-6">
+                    {el.subServices.map((subService) => (
+                      <div class="flex flex-col">
+                        <h5 class="text-2xl">{subService.title}</h5>
+                      </div>
+                    ))}
+                  </div>
+                ) : null
+              }
+              <a href={`/services/${el.slug}`}>
+                <Button class="dark mt-5">View Details</Button>
+              </a>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+
+  <div
+    id="si_image_container"
+    class="absolute top-0 right-0 w-1/2 h-[calc(100vh-72px)] lg:flex hidden"
+  >
+    {
+      services.map((el, i) => (
+        <img
+          data-id={i}
+          loading="lazy"
+          src={getMediaUrl(el.image)}
+          alt={el.image.alt || el.title}
+          class={cn(
+            "w-full h-full object-cover si_images absolute top-0 left-0",
+            {
+              "opacity-0": i !== 0,
+            },
+          )}
+        />
+      ))
+    }
+  </div>
+
+  <div class="container flex flex-col mx-auto lg:hidden py-10">
+    {
+      services.map((el) => (
+        <div class="flex flex-col pb-12">
+          <h4 class="text-4xl w-full leading-tight">{el.title}</h4>
+          <p class="text-base mt-3 text-neutral-500">{el.shortDescription}</p>
+          {el.subServices?.length ? (
+            <div class="mt-6 grid gap-6">
+              {el.subServices.map((subService) => (
+                <div class="flex flex-col">
+                  <h5 class="text-2xl">{subService.title}</h5>
+                </div>
+              ))}
+            </div>
+          ) : null}
+          <a href={`/services/${el.slug}`}>
+            <Button class="dark mt-5 mb-5">View Details</Button>
+          </a>
+          <img
+            src={getMediaUrl(el.image)}
+            alt={el.image.alt || el.title}
+            class="w-full h-[300px] object-cover mt-5"
+          />
+        </div>
+      ))
+    }
+  </div>
+</div>
+
+<script>
+  import gsap from "gsap";
+  import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  const mm = gsap.matchMedia();
+
+  mm.add("(min-width: 1024px)", () => {
+    const siItems = document.querySelectorAll(".si_items");
+    const siImages = document.querySelectorAll(".si_images");
+    gsap.to("#si_image_container", {
+      opacity: 1,
+      scrollTrigger: {
+        trigger: "#si_container",
+        start: "top 72px",
+        end: "bottom bottom",
+        pin: "#si_image_container",
+      },
+    });
+
+    const handleImageVisibility = (i: number) => {
+      siImages.forEach((ell, ii) => {
+        if (ii !== i) {
+          gsap.to(ell, {
+            opacity: 0,
+            duration: 0.5,
+            ease: "power1.out",
+          });
+        }
+      });
+
+      gsap.to(`.si_images[data-id="${i}"]`, {
+        opacity: 1,
+        duration: 0.5,
+        ease: "power1.out",
+      });
+    };
+
+    siItems.forEach((el, i) => {
+      gsap.set(el, {
+        opacity: 0.1,
+        filter: "blur(2px)",
+      });
+
+      gsap.to(el, {
+        opacity: 1,
+        duration: 0.3,
+        ease: "none",
+        filter: "blur(0px)",
+        scrollTrigger: {
+          trigger: el,
+          start: "top 50%",
+          end: "bottom 50%",
+          toggleActions: "play reverse restart reverse",
+          onEnter: () => handleImageVisibility(i),
+          onEnterBack: () => handleImageVisibility(i),
+        },
+      });
+    });
+  });
+</script>

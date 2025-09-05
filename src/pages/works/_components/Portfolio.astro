@@ -1,0 +1,97 @@
+---
+import type { IService } from "@api/masters/types";
+import { getMediaUrl } from "@utils/index";
+
+interface Props {
+  services: IService[];
+}
+
+const { services }: Props = Astro.props;
+
+const worksWithCategory = services.flatMap((service) =>
+  (service.works || []).map((work) => ({ work, category: service.title }))
+);
+---
+<section class="bg-dark lg:py-32 py-10 overflow-hidden">
+  <div class="container mx-auto px-4">
+    <!-- Category Tags -->
+    <div class="container mx-auto">
+      <div id="works-categories" class="flex flex-wrap gap-3">
+        <button class="cat-btn px-4 py-2 border border-white bg-white text-dark rounded-full text-sm hover:bg-white hover:text-dark cursor-pointer">All</button>
+        {services.map((service) => (
+          <button class="cat-btn px-4 py-2 border border-white text-white rounded-full text-sm hover:bg-white hover:text-black cursor-pointer">{service.title}</button>
+        ))}
+      </div>
+    </div>
+  </div>
+
+  <!-- Portfolio Grid -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-8 container mx-auto mt-10">
+    {worksWithCategory.map(({ work, category }) => (
+      <div class="portfolio-card">
+        <div class="mb-4 overflow-hidden ">
+          {work.video ? (
+            <video class="w-full h-96 object-cover portfolio-video cursor-pointer" muted poster={getMediaUrl(work.video.videoPoster)}>
+              <source src={getMediaUrl(work.video)} type={work.video.mimeType} />
+            </video>
+          ) : work.image ? (
+            <img src={getMediaUrl(work.image)} alt={work.name} class="w-full h-96 object-cover" />
+          ) : null}
+        </div>
+        <h3 class="text-white text-3xl mb-2">{work.name}</h3>
+        <p class="work-category text-white text-sm">{category}</p>
+      </div>
+    ))}
+  </div>
+</section>
+
+<script is:inline>
+  window.addEventListener('DOMContentLoaded', () => {
+    const container = document.getElementById('works-categories');
+    if (!container) return;
+
+    const buttons = container.querySelectorAll('.cat-btn');
+    const cards = document.querySelectorAll('.portfolio-card');
+
+    // Video hover functionality
+    const videos = document.querySelectorAll('.portfolio-video');
+    videos.forEach((video) => {
+      video.addEventListener('mouseenter', () => {
+        video.play();
+      });
+      
+      video.addEventListener('mouseleave', () => {
+        video.pause();
+        video.currentTime = 0; // Reset to beginning
+      });
+    });
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const selected = (btn.textContent || '').trim().toLowerCase();
+
+        // reset all buttons to inactive (text-white), remove active styles
+        buttons.forEach((b) => {
+          b.classList.remove('bg-white', 'text-dark');
+          if (!b.classList.contains('text-white')) b.classList.add('text-white');
+        });
+
+        // set active styles on clicked button
+        btn.classList.add('bg-white', 'text-dark');
+        btn.classList.remove('text-white');
+
+        // filter cards
+        cards.forEach((card) => {
+          const categoryEl = card.querySelector('.work-category');
+          const categoryText = (categoryEl && categoryEl.textContent) ? categoryEl.textContent.trim().toLowerCase() : '';
+
+          if (selected === 'all' || categoryText === selected) {
+            card.classList.remove('hidden');
+          } else {
+            card.classList.add('hidden');
+          }
+        });
+      });
+    });
+  });
+</script>

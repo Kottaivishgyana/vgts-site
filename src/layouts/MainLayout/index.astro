@@ -1,0 +1,266 @@
+---
+import Header from "./Header/index.astro";
+import Footer from "./Footer.astro";
+import Loading from "@components/Loading/Loading.tsx";
+import "@styles/global.css";
+
+// import { processText } from "@utils/index";
+const { title = "VGTS", description, menuOffset, initialTheme, showLoading = false } = Astro.props;
+
+
+---
+
+<html lang="en">
+  <head>
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta charset="UTF-8">
+    <meta name="generator" content={Astro.generator} />
+    <meta name="description" content={description} />
+    <link rel="canonical" href="https://vgts.tech/">
+
+    <!-- 
+    !TODO
+
+
+    <meta property="og:title" content="Homeyhuts - Vacation Rentals">
+<meta property="og:description" content="Find & book holiday homes, cottages & rentals at best prices.">
+<meta property="og:image" content="https://homeyhuts.com/images/og-image.jpg">
+<meta property="og:url" content="https://homeyhuts.com/">
+<meta property="og:type" content="website">
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Homeyhuts - Vacation Rentals">
+<meta name="twitter:description" content="Book vacation rentals & holiday homes easily with Homeyhuts.">
+<meta name="twitter:image" content="https://homeyhuts.com/images/og-image.jpg">
+-->
+    <title>{title}</title>
+  </head>
+  <body>
+    <!-- Loading Screen -->
+    {showLoading && <Loading client:load />}
+    
+    <!-- Main content -->
+    <div id="main-content" style={showLoading ? "opacity: 0; pointer-events: none;" : ""}>
+      <Header menuOffset={menuOffset} initialTheme={initialTheme} />
+      <div id="smooth-wrapper">
+        <div id="smooth-content">
+          <main>
+            
+            <slot />
+          </main>
+          <Footer />
+        </div>
+      </div>
+    </div>
+
+    <!-- <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        "name": "Vish Gyana Technology Solutions Private Limited (VGTS)",
+        "url": "https://vgts.tech/",
+        "logo": "https://vgts.tech/logo.png",
+        "description": "We build custom software solutions—web, mobile, IoT, design, DevOps—to power your business.",
+        "foundingDate": "2015-11-19",
+        "founder": {
+          "@type": "Person",
+          "name": "Viswanath Ganesan",
+          "jobTitle": "Founder & CEO"
+        },
+        "address": [
+          {
+            "@type": "PostalAddress",
+            "addressLocality": "Chennai",
+            "addressRegion": "Tamil Nadu",
+            "addressCountry": "India"
+          },
+          {
+            "@type": "PostalAddress",
+            "addressLocality": "Frisco",
+            "addressRegion": "Texas",
+            "addressCountry": "USA"
+          }
+        ],
+        "employee": {
+          "@type": "Organization",
+          "employee": 60
+        },
+        "contactPoint": [
+          {
+            "@type": "ContactPoint",
+            "telephone": "+91-44-1234-5678",
+            "contactType": "customer support",
+            "areaServed": "IN",
+            "availableLanguage": ["English", "Tamil"]
+          },
+          {
+            "@type": "ContactPoint",
+            "telephone": "+1-469-123-4567",
+            "contactType": "sales",
+            "areaServed": "US",
+            "availableLanguage": ["English"]
+          },
+          {
+            "@type": "ContactPoint",
+            "email": "contact@vgts.tech",
+            "contactType": "general inquiries",
+            "availableLanguage": ["English"]
+          }
+        ],
+        "hasOfferCatalog": {
+          "@type": "OfferCatalog",
+          "name": "Technology Services",
+          "itemListElement": [
+            {
+              "@type": "Offer",
+              "name": "Design (Branding, UI/UX, Motion Graphics, Prototyping)"
+            },
+            {
+              "@type": "Offer",
+              "name": "Web Applications & Front-End Development"
+            },
+            {
+              "@type": "Offer",
+              "name": "Mobile Applications (iOS, Android, Flutter)"
+            },
+            {
+              "@type": "Offer",
+              "name": "Testing (Manual & Automation)"
+            },
+            {
+              "@type": "Offer",
+              "name": "IoT & Embedded Systems"
+            },
+            {
+              "@type": "Offer",
+              "name": "DevOps (Provisioning, Deployment, Monitoring)"
+            }
+          ]
+        },
+        "sameAs": [
+          "https://www.linkedin.com/company/vgts",
+          "https://dribbble.com/vgts",
+          "https://www.behance.net/vgts"
+        ]
+      }
+      </script> -->
+  </body>
+</html>
+
+{showLoading && (
+  <script>
+    // Global function to show main content after loading
+    window.showMainContent = function() {
+      const mainContent = document.getElementById('main-content');
+      if (mainContent) {
+        mainContent.style.transition = 'opacity 0.4s ease-out';
+        mainContent.style.opacity = '1';
+        mainContent.style.pointerEvents = 'auto';
+      }
+    };
+
+    // Ensure content is visible if loading is skipped
+    document.addEventListener('DOMContentLoaded', function() {
+      // Check if loading should be skipped and show content
+      setTimeout(() => {
+        const loadingElement = document.querySelector('[data-loading-component]');
+        const mainContent = document.getElementById('main-content');
+        
+        // If no loading component is rendered, ensure main content is visible
+        if (!loadingElement && mainContent && mainContent.style.opacity === '0') {
+          mainContent.style.opacity = '1';
+          mainContent.style.pointerEvents = 'auto';
+          
+          // Trigger Landing component initialization if loading was skipped
+          if (window.initializeLandingComponent) {
+            window.initializeLandingComponent();
+          }
+        }
+      }, 100);
+    });
+
+    // Function to initialize Landing component when loading is skipped
+    window.initializeLandingComponent = function() {
+      // Ensure Landing component is visible and initialized
+      const landContainer = document.getElementById('land_container');
+      const landContent = document.getElementById('land_content');
+      const video = document.getElementById('land_bg_video');
+      const mainContent = document.getElementById('main-content');
+      
+      // Ensure main content is fully visible
+      if (mainContent) {
+        mainContent.style.opacity = '1';
+        mainContent.style.pointerEvents = 'auto';
+        mainContent.style.position = 'relative';
+        mainContent.style.zIndex = '1';
+      }
+      
+      if (landContainer) {
+        landContainer.style.opacity = '1';
+        landContainer.style.visibility = 'visible';
+      }
+      
+      if (landContent) {
+        landContent.style.opacity = '1';
+        landContent.style.visibility = 'visible';
+      }
+      
+      // Trigger video load and GSAP initialization
+      if (video && video instanceof HTMLVideoElement) {
+        // Force video initialization
+        video.load();
+        
+        // Multiple refresh attempts with different timing
+        const refreshScrollTrigger = () => {
+          if (window.ScrollTrigger) {
+            window.ScrollTrigger.refresh();
+          }
+        };
+        
+        // Immediate refresh
+        refreshScrollTrigger();
+        
+        // Delayed refreshes
+        setTimeout(refreshScrollTrigger, 100);
+        setTimeout(refreshScrollTrigger, 300);
+        setTimeout(refreshScrollTrigger, 500);
+        
+        // Hide any debug markers that might be visible
+        setTimeout(() => {
+          const markers = document.querySelectorAll('.gsap-marker-start, .gsap-marker-end');
+          markers.forEach(marker => {
+            if (marker instanceof HTMLElement) {
+              marker.style.display = 'none';
+            }
+          });
+        }, 100);
+      }
+    };
+  </script>
+)}
+
+<!-- <script>
+  import gsap from "gsap";
+  import { ScrollTrigger } from "gsap/ScrollTrigger";
+  import { ScrollSmoother } from "gsap/ScrollSmoother";
+
+  gsap.registerPlugin(ScrollTrigger, ScrollSmoother);
+  const mm = gsap.matchMedia();
+
+  mm.add("(min-width: 1024px)", () => {
+    const smoother = ScrollSmoother.create({
+      wrapper: "#smooth-wrapper",
+      content: "#smooth-content",
+      smooth: 0.15,
+      effects: true,
+      smoothTouch: 0.1,
+      ease: "power1.out",
+    });
+
+    smoother.refresh();
+    ScrollTrigger.refresh();
+  });
+</script> -->

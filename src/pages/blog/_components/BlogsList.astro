@@ -1,0 +1,128 @@
+---
+import type { IBlog, IBlogCategory } from "@api/masters/types";
+import { getMediaUrl } from "@utils/index";
+
+interface Props {
+  data: {
+    blogs: IBlog[];
+    categories: IBlogCategory[];
+  };
+}
+
+const { data } = Astro.props as Props;
+
+
+const Bloglist = data.blogs.slice(3);
+
+// Count blogs by category
+const getCategoryCount = (categoryTitle: string) => {
+  return Bloglist.filter(blog => blog.category?.title === categoryTitle).length;
+};
+
+// const totalBlogs = data.blogs.length;
+
+---
+
+<div class="min-h-screen bg-dark text-white lg:py-32 py-10 w-full">
+  <div class="container mx-auto">
+  <!-- Filter Tabs -->
+  <div class="flex gap-6 mb-12">
+  <button data-filter-category="all" class="px-4 py-2 border border-white/20 hover:bg-white hover:text-dark rounded-full text-white text-m cursor-pointer">
+  All<sup class="text-xs align-super ml-1">{Bloglist.length}</sup>
+  </button>
+
+    {data.categories.map(category => (
+      <button data-filter-category={category.title} class="px-4 py-2 border border-white/20 hover:bg-white hover:text-dark rounded-full text-white text-m cursor-pointer">
+        {category.title} <sup class="text-xs align-super ml-1">{getCategoryCount(category.title)}</sup>
+      </button>
+    ))}
+  </div>
+
+
+  <div>
+    <!-- Featured Blog Card  -->
+    <div class=" overflow-hidden mb-12">
+      <div class="flex flex-col lg:flex-row">
+        <!-- Image Section for small screens -->
+        <div class="block lg:hidden mb-4">
+          <img 
+            src={getMediaUrl(data.blogs[0]?.image)} 
+            alt="Team collaboration meeting"
+            class="w-full h-64 object-cover "
+          />
+        </div>
+        
+        
+      </div>
+    </div>
+  </div>
+
+  <!-- Blog Grid -->
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-15 space-y-10">
+    {Bloglist.map((blog) => (
+      <article class="group cursor-pointer" data-blog-category={blog.category?.title || 'Uncategorized'}>
+        <!-- Blog Image -->
+        <div class="relative overflow-hidden  mb-4">
+          <img 
+            src={getMediaUrl(blog.image)} 
+            alt={blog.title}
+            class="w-full h-96 object-cover  "
+          />
+        </div>
+
+        <!-- Meta Info -->
+        <div class="flex justify-between items-center mb-3">
+          <span class="px-4 py-2 border border-white/20 rounded-full text-white text-sm">
+            {blog.category?.title || 'Uncategorized'}
+          </span>
+          <span class="text-neutral-400 text-sm">
+            {blog.infoText || '5 MIN READ'}
+          </span>
+        </div>
+
+        <!-- Title -->
+        <h3 class="text-3xl  leading-tight  ">
+          {blog.title}
+        </h3>
+        
+
+      </article>
+    ))}
+  </div>
+</div>
+
+<script is:inline>
+  document.addEventListener('DOMContentLoaded', () => {
+    const filterButtons = Array.from(document.querySelectorAll('[data-filter-category]'));
+    const blogCards = Array.from(document.querySelectorAll('[data-blog-category]'));
+
+    const setActiveButton = (activeButton) => {
+      filterButtons.forEach((btn) => {
+        const isActive = btn === activeButton;
+        btn.classList.toggle('bg-white', isActive);
+        btn.classList.toggle('text-dark', isActive);
+        btn.classList.toggle('text-white', !isActive);
+        btn.setAttribute('aria-pressed', String(isActive));
+      });
+    };
+
+    const applyFilter = (category) => {
+      blogCards.forEach((card) => {
+        const cardCategory = card.getAttribute('data-blog-category') || 'Uncategorized';
+        const shouldShow = category === 'all' || cardCategory === category;
+        card.classList.toggle('hidden', !shouldShow);
+      });
+    };
+
+    const initialButton = filterButtons.find((b) => b.getAttribute('data-filter-category') === 'all');
+    if (initialButton) setActiveButton(initialButton);
+
+    filterButtons.forEach((button) => {
+      button.addEventListener('click', () => {
+        const category = button.getAttribute('data-filter-category');
+        setActiveButton(button);
+        applyFilter(category);
+      });
+    });
+  });
+</script>

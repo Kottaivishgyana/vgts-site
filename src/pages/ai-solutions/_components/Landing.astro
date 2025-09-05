@@ -1,0 +1,35 @@
+---
+import SectionHeading from "@components/SectionHeading.astro";
+import type { IAiSolutionPageLanding } from "@api/pages/types";
+import { getMediaUrl } from "@utils/index";
+interface Props {
+  data: IAiSolutionPageLanding;
+}
+const { data }: Props = Astro.props;
+
+---
+
+<section class="relative h-screen overflow-hidden">
+    <!-- Background Video -->
+    <div class="absolute inset-0 w-full h-full z-0">
+        <video
+            class="w-full h-full object-cover"
+            autoplay
+            loop
+            muted
+            playsinline
+            webkit-playsinline
+            preload="metadata"
+            onerror="console.error('Video failed to load:', this.error)"
+        >
+            <source src={getMediaUrl(data.video)} type={data.video.mimeType} />
+        </video>
+    </div>
+    <!-- Content -->
+    <div class="relative z-10 container mx-auto h-screen flex gap-6 flex-col justify-center items-center text-white">
+        <SectionHeading class="whitespace-wrap text-white">{data?.title}</SectionHeading>
+        <p class="text-center text-2xl max-w-xl text-white/90">{data?.description}</p>
+    </div>
+</section>
+
+

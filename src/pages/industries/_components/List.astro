@@ -1,0 +1,73 @@
+---
+import Button from "@components/Button/index.astro";
+import type { IIndustry } from "@api/masters/types";
+import { getMediaUrl } from "@utils/index";
+
+interface Props {
+  data: IIndustry[];
+}
+
+const { data } = Astro.props as Props;
+---
+<div>
+
+</div>
+<div class="bg-dark text-white ">
+  <div class="container mx-auto  flex flex-col space-y-8  ">
+    {data.map((item, idx) => (
+   <a 
+  href={`/industries/${item.slug}`} 
+  class="group flex flex-col lg:flex-row lg:items-center justify-between lg:border-b border-neutral-300 py-6 lg:py-8 gap-3 lg:gap-6"
+>
+  <div class="flex flex-col lg:flex-row items-start lg:items-center gap-1 lg:gap-20">
+    {/* Desktop ID */}
+    <span class="hidden lg:block text-sm text-gray-400">
+      {String(idx + 1).padStart(2, '0')}
+    </span>
+
+    {/* Mobile: ID as superscript in title */}
+    <h2 class="text-2xl lg:text-6xl font-light">
+      {item.title}
+      <sup class="text-sm text-gray-400 lg:hidden ml-2">
+        {String(idx + 1).padStart(2, '0')}
+      </sup>
+    </h2>
+  </div>
+
+  {/* Hover Image - Desktop only */}
+  {item.images && item.images.length > 0 && (
+    <div class="hidden lg:block lg:group-hover:block absolute left-1/2 transform -translate-x-1/2 z-10 transition-all duration-300 opacity-0 lg:group-hover:opacity-100">
+      <img 
+        src={getMediaUrl(item.images[0])} 
+        alt={item.title}
+        class="w-64 h-40 object-cover"
+        loading="lazy"
+      />
+    </div>
+  )}
+
+  {/* Right Section */}
+  <div class="flex flex-col gap-2 lg:gap-4">
+    <p class="max-w-md text-base lg:text-lg text-white leading-relaxed">
+      {item.shortDescription}
+    </p>
+  </div>
+
+  {/* Button with border only on mobile */}
+  <div class="lg:hidden border-b border-neutral-300 pb-4 mt-2">
+    <a href={`/industries/${item.slug}`}>
+      <Button class="border border-white text-white hover:bg-white hover:text-dark">
+        View Details
+      </Button>
+    </a>
+  </div>
+</a>
+
+
+
+
+    ))}
+    <!-- <div class="border-t border-gray-700"></div> -->
+  </div>
+</div>
+

@@ -1,0 +1,61 @@
+---
+import cn, { generateRandomId } from "@utils/index";
+import type { JSX } from "astro/jsx-runtime";
+
+interface Props extends JSX.HTMLAttributes {}
+
+const { class: className, ...props } = Astro.props as Props;
+
+const uniqueId = generateRandomId(6);
+---
+
+<astro-section-heading data-id={uniqueId}>
+  <h2
+    id={`section-heading-${uniqueId}`}
+    class={cn("text-5xl lg:text-8xl  font-light leading-tight break-words", className)}
+    {...props}
+  >
+    <slot />
+  </h2>
+</astro-section-heading>
+
+<script>
+  import gsap from "gsap";
+  import { ScrollTrigger } from "gsap/ScrollTrigger";
+  import { SplitText } from "gsap/SplitText";
+
+  gsap.registerPlugin(ScrollTrigger, SplitText);
+
+  class AstroSectionHeading extends HTMLElement {
+    connectedCallback() {
+      const uniqueId = this.dataset.id;
+
+      window.addEventListener("load", function () {
+        const element = document.getElementById(`section-heading-${uniqueId}`);
+        if (!element) return;
+
+        const titleSplit = new SplitText(`#section-heading-${uniqueId}`, {
+          type: "lines, words, chars",
+          linesClass: "block",
+          wordsClass: "inline-block whitespace-nowrap mr-1 align-top", 
+          charsClass: "inline-block"
+        });
+
+        gsap.from(titleSplit.chars, {
+          opacity: 0,
+          duration: 0.4,
+          transform: "scale(1.2 , 1.2)",
+          ease: "power1.out",
+          filter: "blur(10px)",
+          stagger: 0.015,
+          scrollTrigger: {
+            trigger: `#section-heading-${uniqueId}`,
+            start: "top 70%",
+          }
+        });
+      });
+    }
+  }
+
+  customElements.define("astro-section-heading", AstroSectionHeading);
+</script>

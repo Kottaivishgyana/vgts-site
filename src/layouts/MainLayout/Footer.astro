@@ -1,0 +1,130 @@
+---
+import Behance from "@icons/Behance.astro";
+import Dribble from "@icons/Dribble.astro";
+import Linkedin from "@icons/Linkedin.astro";
+---
+
+<footer class="pt-10 pb-10 bg-dark" id="footer">
+  <div class="flex container flex-col mx-auto text-white">
+    <!-- Top section that will shrink/expand -->
+    <div
+      class="flex w-full lg:justify-between lg:items-center lg:pb-10 pb-5 border-b-2 border-neutral-500 flex-col lg:flex-row footer-top-section"
+      id="footerTopSection"
+    >
+      <div class="flex gap-x-5 text-neutral-500">
+        <a href="https://www.linkedin.com/company/vgts" target="_blank" rel="noopener noreferrer">
+          <Linkedin class="hover:text-white" />
+        </a>
+        <a href="https://dribbble.com/vgts" target="_blank" rel="noopener noreferrer">
+          <Dribble class="hover:text-white" />
+        </a>
+        <a href="https://www.behance.net/vgts" target="_blank" rel="noopener noreferrer">
+          <Behance class="hover:text-white" />
+        </a>
+      </div>
+      <div class="flex items-center lg:mt-0 mt-5">
+        <span class="mr-3 pr-3 border-r border-neutral-500">Frisco,texas</span>
+        <span>Chennai, Tamil Nadu</span>
+      </div>
+    </div>
+    
+    <!-- This section will have normal padding -->
+    <div 
+      class="flex justify-center items-center lg:py-48 py-36"
+    >
+      <a href="/contact-us" class="lg:text-9xl text-6xl text-white font-light hover:text-neutral-300 transition-colors duration-300">Get In Touch</a>
+    </div>
+    
+    <div
+      class="grid grid-cols-12 lg:pb-20 pb-10 lg:gap-x-16 gap-x-7 lg:px-10 px-0 lg:gap-y-0 gap-y-10 font-light justify-center items-start mx-auto"
+    >
+      <div class="flex flex-col lg:col-span-2 col-span-6">
+        <span class="text-neutral-500 mb-5">COMPANY</span>
+        <div class="flex flex-col gap-y-3">
+          <a href="/about-us">About Us</a>
+          <a href="/careers">Career</a>
+          <!-- <a href="#">Contact</a> -->
+        </div>
+      </div>
+      <div class="flex flex-col lg:col-span-2 col-span-6">
+        <span class="text-neutral-500 mb-5">SERVICES</span>
+        <div class="flex flex-col gap-y-3 ">
+          <a href="/services/ai-and-ml-engineering ">AI & ML engineering</a>
+          <a href="/services/cloud-engineering">Cloud engineering</a>
+          <a href="/services/digital-product-design">Digital product design</a>
+          <a href="/services/enterprise-integrations">Enterprise Integrations</a>
+        </div>
+      </div>
+      <div class="flex flex-col lg:col-span-2 col-span-6">
+        <span class="text-neutral-500 mb-5">INDUSTRIES</span>
+        <div class="flex flex-col gap-y-3">
+                      <a href="/industries/finance">Financial services</a>
+          <a href="/industries/government">Government services</a>
+          <a href="/industries/manufacture">Manufacturing</a>
+          <a href="/industries/education">Education</a>
+          <a href="/industries/e-commerce">E- Commerce</a>
+          <a href="/industries/startups">Start-ups</a>
+        </div>
+      </div>
+      <div class="flex flex-col lg:col-span-2 col-span-6">
+        <span class="text-neutral-500 mb-5">PRODUCTS</span>
+        <div class="flex flex-col gap-y-3">
+          <a href="/products">Yolo Inventory</a>
+          <a href="/products">Yolo Books</a>
+          <a href="/products">Yolo Manufacture</a>
+          <a href="/products">Yolo Field Force</a>
+          <a href="/products">Yolo DMS</a>
+          <a href="/products">Yolo Bot</a>
+        </div>
+      </div>
+      <div class="flex flex-col lg:col-span-3 col-span-12">
+        <span class="text-neutral-500 mb-5">CONNECT</span>
+        <div class="flex flex-col gap-y-3">
+          <a href="tel:+919876543210">General Enquiry: &nbsp;&nbsp; +91 9876543210</a>
+          <a href="tel:+919876543210">Sales Enquiry: &nbsp;&nbsp; +91 9876543210</a>
+          <a href="mailto:info@vgts.com">Email: &nbsp;&nbsp; info@vgts.com</a>
+        </div>
+      </div>
+    </div>
+    <div
+      class="flex w-full lg:justify-between lg:items-center text-neutral-500 flex-col lg:flex-row"
+    >
+      <span>@2022 VGTS All rights reserved</span>
+      <div class="flex lg:gap-x-10 justify-between lg:mt-0 mt-5">
+        <a href="/terms-and-conditions">Terms & Conditions</a>
+        <a href="/privacy-policy">Privacy Policy</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  import { gsap } from "gsap";
+  import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const footer = document.getElementById('footer');
+    
+    if (footer) {
+      // Set initial state - start with expanded height
+      // gsap.set(footer, {
+      //   y: 0,
+      // });
+
+      gsap.to(footer, {
+        paddingTop: "10rem",
+        duration: 0.5,
+       
+        ease: "power2.in",
+        scrollTrigger: {
+          trigger: footer,
+          start: "top 60%",
+          end: "bottom 20%",
+          toggleActions: "play reverse play reverse",
+        }
+      });
+    }
+  });
+</script>

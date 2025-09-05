@@ -1,0 +1,143 @@
+---
+import type { IAboutUsPageContent } from "@api/pages/types";
+
+import { getMediaUrl } from "@utils/index";
+
+interface Props {
+  data: IAboutUsPageContent;
+}
+
+const { data } = Astro.props as Props;
+---
+
+<div class="flex bg-dark w-full text-white">
+  <div class="container flex-col flex mx-auto lg:py-40 py-10">
+    <h3 id="content_title" class="text-4xl lg:text-6xl lg:w-1/2 w-full font-light">
+      {data.heading}
+    </h3>
+    <div class="grid grid-cols-12 lg:mt-24 mt-10 lg:px-20 lg:gap-20 gap-y-5">
+      <div
+        class="col-span-12 lg:col-span-6 flex items-center h-full lg:order-0 order-1"
+      >
+        <span
+          id="content_description_1"
+          class="text-base lg:text-2xl lg:w-3/4 w-full font-light"
+        >
+          {data.info.description1}
+        </span>
+      </div>
+
+      <div
+        class="col-span-12 lg:col-span-6 flex items-center h-full lg:order-1 order-0"
+      >
+        <img
+          src={getMediaUrl(data.info.image1)}
+          alt={data.info.image1.alt}
+          class="w-full object-cover h-[300px] lg:h-[400px] content_image_1"
+        />
+      </div>
+
+      <div class="col-span-12 lg:col-span-6 flex items-center h-full order-2">
+        <img
+          src={getMediaUrl(data.info.image2)}
+          alt={data.info.image2.alt}
+          class="w-full object-cover h-[300px] lg:h-[400px] content_image_2"
+        />
+      </div>
+
+      <div
+        class="col-span-12 lg:col-span-6 flex items-center h-full justify-end order-3"
+      >
+        <span
+          id="content_description_2"
+          class="text-base lg:text-2xl lg:w-3/4 w-full text-left"
+        >
+          {data.info.description2}
+        </span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  import gsap from "gsap";
+  import { ScrollTrigger } from "gsap/ScrollTrigger";
+  import { SplitText } from "gsap/SplitText";
+
+  gsap.registerPlugin(ScrollTrigger, SplitText);
+
+  window.addEventListener("load", () => document.fonts.ready.then(animate));
+
+  function animate() {
+    const titleSplit = new SplitText("#content_title", { type: "words" });
+
+    gsap.from(titleSplit.words, {
+      opacity: 0,
+      duration: 0.3,
+      transform: "scale(1.2 , 1.2)",
+      ease: "power1.out",
+      filter: "blur(10px)",
+      stagger: 0.05,
+      scrollTrigger: {
+        trigger: "#content_title",
+        start: "top 70%",
+      },
+    });
+
+    const descriptionSplit1 = new SplitText("#content_description_1", {
+      type: "words",
+    });
+
+    gsap.from(descriptionSplit1.words, {
+      opacity: 0.2,
+      ease: "none",
+      stagger: 0.05,
+      scrollTrigger: {
+        trigger: "#content_description_1",
+        start: "top 70%",
+        end: "bottom 50%",
+        scrub: true,
+      },
+    });
+
+    const descriptionSplit2 = new SplitText("#content_description_2", {
+      type: "words",
+    });
+
+    gsap.from(descriptionSplit2.words, {
+      opacity: 0.2,
+      ease: "none",
+      stagger: 0.05,
+      scrollTrigger: {
+        trigger: "#content_description_2",
+        start: "top 70%",
+        end: "bottom 50%",
+        scrub: true,
+      },
+    });
+
+    gsap.from(".content_image_1", {
+      duration: 0.5,
+      ease: "power1.out",
+      filter: "blur(5px)",
+      stagger: 0.1,
+      scrollTrigger: {
+        trigger: ".content_image_1",
+        start: "top 70%",
+        end: "bottom 50%",
+      },
+    });
+
+    gsap.from(".content_image_2", {
+      duration: 0.5,
+      ease: "power1.out",
+      filter: "blur(5px)",
+      stagger: 0.1,
+      scrollTrigger: {
+        trigger: ".content_image_2",
+        start: "top 70%",
+        end: "bottom 50%",
+      },
+    });
+  }
+</script>

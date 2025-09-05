@@ -1,0 +1,36 @@
+---
+import type { ISubService } from "@api/masters/types";
+
+interface Props {
+  data: ISubService;
+}
+
+const { data } = Astro.props as Props;
+---
+
+<div class="flex items-end h-screen container mx-auto lg:py-40 py-10">
+  <h2 id="service-info-land-heading" class="text-5xl lg:text-8xl leading-tight">
+    {data.title}
+  </h2>
+</div>
+
+<script>
+  import gsap from "gsap";
+  import { ScrollTrigger } from "gsap/ScrollTrigger";
+  import { SplitText } from "gsap/SplitText";
+
+  gsap.registerPlugin(ScrollTrigger, SplitText);
+
+  const titleSplit = new SplitText(`#service-info-land-heading`, {
+    type: "words",
+  });
+
+  gsap.from(titleSplit.words, {
+    opacity: 0,
+    duration: 0.3,
+    transform: "scale(1.2 , 1.2)",
+    ease: "power1.out",
+    filter: "blur(10px)",
+    stagger: 0.05,
+  });
+</script>

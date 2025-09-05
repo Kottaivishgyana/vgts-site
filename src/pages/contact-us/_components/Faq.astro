@@ -1,0 +1,142 @@
+---
+import SectionHeading from "@components/SectionHeading.astro";
+import type { IFAQ } from "@api/blocks/types";
+
+interface Props {
+  data: IFAQ
+}
+
+const { data } = Astro.props as Props;
+---
+ <!-- FAQ Section -->
+  <div class="bg-dark text-white lg:py-32 py-10 px-8">
+     <!-- Header Section -->
+      <div class="flex flex-col md:grid md:grid-cols-2 gap-8 md:gap-16 mb-16 container mx-auto">
+        <div>
+          <SectionHeading >{data.heading}</SectionHeading>
+       
+        </div>
+        <div class="flex items-center">
+          <p class="text-lg text-[#FAFAFA] leading-relaxed">
+            {data.shortDescription}
+          </p>
+        </div>
+      </div>
+    <div class="max-w-7xl mx-auto">
+     
+
+      <!-- FAQ Items -->
+      <div class="space-y-0">
+       
+
+        {
+          data.list.map((item, index) => {
+            return (
+              <div class="border-b border-gray-700 faq-item ">
+                <button
+                  class="w-full py-6 flex items-center justify-between text-left faq-trigger group hover:cursor-pointer"
+                  data-target={`faq-${index}`}
+                  aria-controls={`faq-${index}`}
+                  aria-expanded={index === 0 ? 'true' : 'false'}
+                >
+                  <h3 class="text-3xl text-[#FAFAFA]">{item.question}</h3>
+                  <div class="w-6 h-6 text-gray-400 transition-transform duration-300 group-hover:scale-110 faq-icon">
+                    <svg viewBox="0 0 24 24" fill="none" class="w-full h-full">
+                      <line x1="4" y1="12" x2="20" y2="12" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                      <line class="v-line transition-transform duration-300" x1="12" y1="4" x2="12" y2="20" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                    </svg>
+                  </div>
+                </button>
+                <div
+                  class="faq-content overflow-hidden"
+                  id={`faq-${index}`}
+                >
+                  <div class="pb-6">
+                    <p class="text-gray-400 leading-relaxed text-xl">
+                      {item.answer}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            );
+          })
+        }
+
+
+
+        
+      </div>
+
+
+
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", async () => {
+      const { gsap } = await import('gsap');
+      
+      // Initialize FAQ accordion functionality
+      const faqItems = document.querySelectorAll('.faq-item');
+
+      faqItems.forEach((item, index) => {
+        const trigger = item.querySelector('.faq-trigger');
+        const content = item.querySelector('.faq-content');
+        const vLine = item.querySelector('.v-line');
+
+        if (!(trigger instanceof HTMLElement) || !(content instanceof HTMLElement) || !(vLine instanceof SVGLineElement)) return;
+
+        // Set initial state
+        if (index === 0) {
+          // First item is open by default
+          item.classList.add('open');
+          gsap.set(content, { height: 'auto' });
+          gsap.set(vLine, { rotation: -90, transformOrigin: 'center' });
+        } else {
+          // Other items are closed
+          gsap.set(content, { height: 0 });
+          gsap.set(vLine, { rotation: 0, transformOrigin: 'center' });
+        }
+
+        trigger.addEventListener('click', () => {
+          const isOpen = item.classList.contains('open');
+
+          // Close other items
+          faqItems.forEach((other) => {
+            if (other !== item) {
+              other.classList.remove('open');
+              const oc = other.querySelector('.faq-content');
+              const ov = other.querySelector('.v-line');
+              if (oc instanceof HTMLElement) {
+                gsap.to(oc, { height: 0, duration: 0.4, ease: "power2.out" });
+              }
+              if (ov instanceof SVGLineElement) {
+                gsap.to(ov, { rotation: 0, duration: 0.3, ease: "power2.out" });
+              }
+            }
+          });
+
+          if (isOpen) {
+            // Close current item
+            item.classList.remove('open');
+            gsap.to(content, { height: 0, duration: 0.4, ease: "power2.out" });
+            gsap.to(vLine, { rotation: 0, duration: 0.3, ease: "power2.out" });
+            trigger.setAttribute('aria-expanded', 'false');
+          } else {
+            // Open current item
+            item.classList.add('open');
+            gsap.to(content, { height: 'auto', duration: 0.4, ease: "power2.out" });
+            gsap.to(vLine, { rotation: -90, duration: 0.3, ease: "power2.out" });
+            trigger.setAttribute('aria-expanded', 'true');
+          }
+        });
+
+        // Handle window resize
+        window.addEventListener('resize', () => {
+          if (item.classList.contains('open')) {
+            gsap.set(content, { height: 'auto' });
+          }
+        });
+      });
+    });
+  </script>

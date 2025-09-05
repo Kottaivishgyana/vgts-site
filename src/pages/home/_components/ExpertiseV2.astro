@@ -1,0 +1,185 @@
+---
+import cn from "@utils/index";
+import SectionHeading from "@components/SectionHeading.astro";
+import type { IHomePageExpertise } from "@api/pages/types";
+import { getMediaUrl, getLink } from "@utils/index";
+
+interface Props {
+  data: IHomePageExpertise;
+}
+
+const { data }: Props = Astro.props;
+---
+
+<div class="flex w-full bg-dark text-white">
+  <div class="container mx-auto lg:pt-40 lg:pb-40 py-10 flex flex-col">
+    <div
+      class="flex w-full lg:justify-between lg:items-center lg:flex-row flex-col"
+    >
+      <SectionHeading>{data.heading}</SectionHeading>
+      <span
+        id="expertise_description"
+        class="text-lg leading-relaxed max-w-[360px] lg:mt-0 mt-5"
+      >
+        {data.shortDescription}
+      </span>
+    </div>
+    <div
+      class="flex w-full lg:mt-24 mt-10 flex-col relative expertise_container"
+    >
+      <div class="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full">
+        <div class="flex w-full h-full expertise_video_container relative">
+          {
+            data.list.map((el, i) => (
+              <video
+                preload="metadata"
+                data-id={el.id}
+                data-active={i === 0 ? "true" : "false"}
+                loop
+                muted
+                playsinline
+                class={cn(
+                  "lg:w-[300px] lg:h-[300px] w-[200px] h-[200px] object-cover absolute top-0 left-1/2 -translate-x-1/2 expertise_video flex",
+                  {
+                    hidden: i !== 0,
+                  }
+                )}
+              >
+                <source
+                  src={getMediaUrl(el.bgVideo)}
+                  type={el.bgVideo.mimeType}
+                />
+              </video>
+            ))
+          }
+        </div>
+      </div>
+      {
+        data.list.map((el, i) => (
+          <a
+            data-id={el.id}
+            href={getLink(`industries/${el.link.value.slug}`)}
+            class="flex w-full relative z-10 justify-center lg:py-14 py-10 expertise_item"
+          >
+            <span
+              class={cn(
+                "opacity-10 text-center text-5xl lg:text-8xl leading-tight",
+                {
+                  "opacity-100": i === 0,
+                }
+              )}
+            >
+              {el.label}
+            </span>
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</div>
+
+<script>
+  import gsap from "gsap";
+  import { ScrollTrigger } from "gsap/ScrollTrigger";
+  import { SplitText } from "gsap/SplitText";
+
+  gsap.registerPlugin(ScrollTrigger, SplitText);
+
+  window.addEventListener("load", () => document.fonts.ready.then(animate));
+
+  function animate() {
+    const descriptionSplit = new SplitText("#expertise_description", {
+      type: "words",
+    });
+
+    gsap.from(descriptionSplit.words, {
+      opacity: 0.2,
+      ease: "none",
+      stagger: 0.05,
+      scrollTrigger: {
+        trigger: "#expertise_description",
+        start: "top 50%",
+        end: "bottom 40%",
+        scrub: true,
+      },
+    });
+
+    gsap.to(".expertise_video_container", {
+      opacity: 1,
+      scrollTrigger: {
+        trigger: ".expertise_container",
+        start: "top 30%",
+        end: "bottom 55%",
+        pin: ".expertise_video_container",
+        pinType: "transform",
+      },
+    });
+
+    const expertiseItems = document.querySelectorAll(".expertise_item");
+    const firstItem = expertiseItems[0];
+    const restItems = [...expertiseItems].slice(1);
+
+    const videos = document.querySelectorAll(
+      ".expertise_video"
+    ) as NodeListOf<HTMLVideoElement>;
+
+    gsap.to(firstItem.querySelector("span"), {
+      opacity: 0.1,
+      duration: 0.5,
+      ease: "power1.inOut",
+      scrollTrigger: {
+        trigger: firstItem,
+        start: "bottom 40%",
+        toggleActions: "play reverse play reverse",
+        // onLeaveBack: () => changeVideo(firstItem?.getAttribute("data-id")),
+      },
+    });
+
+    restItems.forEach((el, i) => {
+      // const videoId = el.getAttribute("data-id");
+
+      gsap.to(el.querySelector("span"), {
+        opacity: 1,
+        duration: 0.5,
+        ease: "power1.inOut",
+        scrollTrigger: {
+          trigger: el,
+          start: "top 40%",
+          end: "bottom 40%",
+          toggleActions: "play reverse play reverse",
+          // onEnter: () => changeVideo(videoId),
+          // onEnterBack: () => changeVideo(videoId),
+        },
+      });
+    });
+
+    videos.forEach((el, i, arr) => {
+      gsap.to(
+        el,
+
+        {
+          currentTime: el.duration,
+          ease: "none",
+          scrollTrigger: {
+            trigger: expertiseItems[i],
+            start: "top 40%",
+            end: "bottom 40%",
+            scrub: true,
+            onLeave: () => {
+              if (i !== arr.length - 1) el.classList.add("hidden");
+            },
+            onEnter: () => {
+              el.classList.remove("hidden");
+            },
+            onEnterBack: () => {
+              el.classList.remove("hidden");
+            },
+            onLeaveBack: () => {
+              if (i !== 0) el.classList.add("hidden");
+            },
+          },
+        }
+      );
+    });
+  }
+</script>

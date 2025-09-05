@@ -1,0 +1,22 @@
+---
+import type { IServicesPageLanding } from "@api/pages/types";
+import SectionHeading from "@components/SectionHeading.astro";
+
+interface Props {
+  data: IServicesPageLanding;
+}
+
+const { data }: Props = Astro.props;
+---
+
+<div class="flex w-full bg-dark text-white">
+  <div
+    class="container mx-auto h-screen flex flex-col justify-end lg:pb-40 pb-20"
+  >
+  <SectionHeading class="">{data.title}</SectionHeading>
+    <!-- <h2 class={"text-5xl lg:text-8xl leading-tight"}></h2> -->
+    <span class="lg:w-2/3 w-full lg:text-2xl text-lg lg:mt-5 leading-normal"
+      >{data.description}</span
+    >
+  </div>
+</div>

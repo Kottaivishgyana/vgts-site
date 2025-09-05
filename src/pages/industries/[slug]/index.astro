@@ -1,0 +1,31 @@
+---
+import MainLayout from "@layouts/MainLayout/index.astro";
+import Hero from "./_components/Hero.astro";
+import Details from "./_components/Details.astro";
+import CaseStudies from "@pages/services/[slug]/_components/CaseStudies/index.astro";
+import { industries } from "@api/masters";
+import { masters } from "@api/index";
+import OtherIndustries from "./_components/OtherIndustries.astro";
+import CTABanner from "@components/CTABanner.astro";
+import Insights from "@pages/home/_components/Insights.astro";
+export async function getStaticPaths() {
+  const slugs = await industries.getAllSlugs();
+  return slugs.map((el) => ({ params: { slug: el.slug } }));
+}
+
+const { slug } = Astro.params;
+const data = await industries.getBySlug(slug);
+const allIndustrySlugs = await industries.getAllSlugs();
+
+---
+
+<MainLayout title={data?.title || "Industry"} description={data?.shortDescription} initialTheme="light">
+  <Hero data={data} />
+  <Details data={data} />
+  <CaseStudies data={data.works || []} />
+  <OtherIndustries data={allIndustrySlugs.filter((el) => el.slug !== slug)} />
+  <CTABanner />
+  <Insights />
+</MainLayout>
+
+

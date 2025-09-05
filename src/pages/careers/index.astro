@@ -1,0 +1,32 @@
+---
+import MainLayout from "@layouts/MainLayout/index.astro";
+import "flickity/css/flickity.css";
+import Hero from "./_components/Hero.astro";
+import OpenPositions from "./_components/Openposition.astro";
+import Team from "./_components/Team.astro";
+import Believe from "./_components/Believe.astro";
+import Testimonials from "./_components/Testimonials.astro";
+import Gettoknow from "./_components/Gettoknow.astro";
+import { getCareerPage } from "@api/pages";
+import CTABanner from "@components/CTABanner.astro";
+import Insights from "@pages/home/_components/Insights.astro";
+
+// const { title = "Careers" } = Astro.props;
+
+const data = await getCareerPage();
+
+---
+
+<MainLayout title={data.SEO.title} description={data.SEO.description}>
+  <Hero data={data.landing}/>
+  <OpenPositions data={data.positions}/>
+  <Team data={data.blockImage}/>
+  <Believe data={data.whatWeBelieve}/>
+  <Testimonials data={data.teamReview}/>
+  <Gettoknow data={data.joinUs}/>
+  <CTABanner />
+  <Insights />
+</MainLayout>
+
+
+

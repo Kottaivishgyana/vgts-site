@@ -1,0 +1,373 @@
+---
+import Button from "@components/Button/index.astro";
+import { Image } from "astro:assets";
+import FlowerAbstract from "../_images/flower_abstract.webp";
+import WebsiteDesign from "../_images/services/website.webp";
+
+const services = [
+  {
+    key: "ai-ml-engineering",
+    title: "AI & ML Engineering",
+    baseHref: "/services/ai-and-ml-engineering",
+    items: [
+      {
+        key: "nlp",
+        title: "NLP",
+        href: "/services/ai-ml-engineering/nlp",
+        image: WebsiteDesign,
+        description:
+          "Natural Language Processing solutions to understand, interpret, and generate human language for intelligent applications.",
+      },
+      {
+        key: "computer-vision",
+        title: "Computer Vision",
+        href: "/services/ai-ml-engineering/computer-vision",
+        image: WebsiteDesign,
+        description:
+          "Advanced computer vision systems that enable machines to interpret and analyze visual data from the real world.",
+      },
+      {
+        key: "generative-ai",
+        title: "Generative AI",
+        href: "/services/ai-ml-engineering/generative-ai",
+        image: WebsiteDesign,
+        description:
+          "Cutting-edge generative AI solutions that create new content, automate processes, and enhance creativity.",
+      },
+      {
+        key: "ml-ops",
+        title: "ML Ops",
+        href: "/services/ai-ml-engineering/ml-ops",
+        image: WebsiteDesign,
+        description:
+          "Streamlined ML operations for deploying, monitoring, and maintaining machine learning models at scale.",
+      },
+      {
+        key: "custom-llms",
+        title: "Custom LLMs",
+        href: "/services/ai-ml-engineering/custom-llms",
+        image: WebsiteDesign,
+        description:
+          "Tailored Large Language Models designed to meet your specific business requirements and domain expertise.",
+      },
+    ],
+  },
+  {
+    key: "digital-product-design",
+    title: "Digital Product Design",
+    baseHref: "/services/digital-product-design",
+    items: [
+      {
+        key: "ux-research",
+        title: "UX Research",
+        href: "/services/digital-product-design/ux-research",
+        image: WebsiteDesign,
+        description:
+          "In-depth user experience research to understand user needs and behaviors for informed design decisions.",
+      },
+      {
+        key: "ui-design",
+        title: "UI Design",
+        href: "/services/digital-product-design/ui-design",
+        image: WebsiteDesign,
+        description:
+          "Beautiful, intuitive user interfaces that enhance user engagement and create memorable digital experiences.",
+      },
+      {
+        key: "motion-design",
+        title: "Motion Design",
+        href: "/services/digital-product-design/motion-design",
+        image: WebsiteDesign,
+        description:
+          "Dynamic motion graphics and animations that bring your digital products to life and improve user interactions.",
+      },
+      {
+        key: "graphic-design",
+        title: "Graphic Design",
+        href: "/services/digital-product-design/graphic-design",
+        image: WebsiteDesign,
+        description:
+          "Compelling visual communications that strengthen your brand identity and convey your message effectively.",
+      },
+      {
+        key: "2d-3d-visualisation",
+        title: "2D/3D Visualisation",
+        href: "/services/digital-product-design/2d-3d-visualisation",
+        image: WebsiteDesign,
+        description:
+          "Immersive 2D and 3D visualizations that transform complex concepts into engaging visual experiences.",
+      },
+    ],
+  },
+  {
+    key: "cloud-engineering",
+    title: "Cloud Engineering",
+    baseHref: "/services/cloud-engineering",
+    items: [
+      {
+        key: "devops",
+        title: "DevOps",
+        href: "/services/cloud-engineering/devops",
+        image: WebsiteDesign,
+        description:
+          "Streamlined development and operations practices that accelerate delivery and improve software quality.",
+      },
+      {
+        key: "infra-as-code",
+        title: "Infra as Code",
+        href: "/services/cloud-engineering/infra-as-code",
+        image: WebsiteDesign,
+        description:
+          "Infrastructure automation through code that ensures consistency, scalability, and reliable deployments.",
+      },
+      {
+        key: "cicd-pipelines",
+        title: "CI/CD Pipelines",
+        href: "/services/cloud-engineering/cicd-pipelines",
+        image: WebsiteDesign,
+        description:
+          "Automated continuous integration and deployment pipelines that enable faster, more reliable software delivery.",
+      },
+      {
+        key: "cloud-native-architecture",
+        title: "Cloud-Native Architecture",
+        href: "/services/cloud-engineering/cloud-native-architecture",
+        image: WebsiteDesign,
+        description:
+          "Scalable, resilient cloud-native architectures built for modern, distributed applications and microservices.",
+      },
+    ],
+  },
+  {
+    key: "enterprise-integrations",
+    title: "Enterprise Integrations",
+    baseHref: "/services/enterprise-integrations",
+    items: [
+      {
+        key: "apis",
+        title: "APIs",
+        href: "/services/enterprise-integrations/apis",
+        image: WebsiteDesign,
+        description:
+          "Robust API development and integration solutions that connect your systems and enable seamless data flow.",
+      },
+      {
+        key: "automation",
+        title: "Automation",
+        href: "/services/enterprise-integrations/automation",
+        image: WebsiteDesign,
+        description:
+          "Business process automation that reduces manual work, increases efficiency, and minimizes human error.",
+      },
+      {
+        key: "legacy-modernisation",
+        title: "Legacy Modernisation",
+        href: "/services/enterprise-integrations/legacy-modernisation",
+        image: WebsiteDesign,
+        description:
+          "Transform legacy systems into modern, efficient solutions while preserving critical business functionality.",
+      },
+    ],
+  },
+];
+---
+
+<div
+  class="absolute bottom-0 group-hover:opacity-100 opacity-0 translate-y-full left-0 w-full h-max bg-dark group-hover:visible invisible transition-all duration-400 ease-out"
+>
+  <div
+    class="grid grid-cols-5 items-center container mx-auto pt-24 pb-40 px-10"
+  >
+    <div id="service_items_container" class="grid col-span-3 grid-cols-4">
+      {
+        services.map((service) => (
+          <div class="col-span-1 flex flex-col opacity-0 group-hover:opacity-100 group-hover:translate-0 translate-y-[20px] group-hover:translate-y-0 transition-all delay-200 duration-1000 ease-out">
+            <a href={service.baseHref} class="text-white text-lg mb-6 hover:underline">{service.title}</a>
+            <div class="flex flex-col">
+              {service.items.map((item) => (
+                <a
+                  data-active="false"
+                  data-id={item.key}
+                  href={item.href}
+                  class="service_item text-neutral-400 py-2 font-light data-[active=true]:text-white"
+                >
+                  <span class="">{item.title}</span>
+                </a>
+              ))}
+            </div>
+          </div>
+        ))
+      }
+    </div>
+    <div
+      class="col-span-2 relative flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 group-hover:translate-0 translate-y-[20px] group-hover:translate-y-0 transition-all delay-350 duration-1000 ease-out"
+    >
+      <div
+        data-active="true"
+        id="services_megamenu_overview"
+        class="flex flex-col justify-center absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full"
+      >
+        <h4 class="text-white text-5xl leading-tight font-light">
+          Strengthening your <br /> brand for future.
+        </h4>
+        <Button class={"mt-10 w-max dark"}> Go to Overview </Button>
+        <Image
+          loading="lazy"
+          src={FlowerAbstract}
+          alt="Flower Abstract"
+          class="absolute bottom-0 right-0 -translate-x-1/2"
+          width={187}
+          height={198}
+        />
+      </div>
+
+      {
+        services.map((service) =>
+          service.items.map((item) => (
+            <div
+              data-active="false"
+              data-id={item.key}
+              class="services_individual_overview absolute invisible opacity-0 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 max-w-96 w-full"
+            >
+              <h4 class="text-white text-3xl leading-tight font-light">
+                {item.title}
+              </h4>
+              <Image
+                loading="lazy"
+                src={item.image}
+                alt={service.title}
+                class="w-full h-44 object-cover my-5"
+              />
+              <span class="text-neutral-200 text-sm">{item.description}</span>
+            </div>
+          )),
+        )
+      }
+    </div>
+  </div>
+</div>
+
+<script>
+  import gsap from "gsap";
+
+  const serviceItems = document.querySelectorAll(
+    ".service_item",
+  ) as NodeListOf<HTMLAnchorElement>;
+  const servicesMegaMenuOverview = document.getElementById(
+    "services_megamenu_overview",
+  );
+
+  const handleMouseEnter = (e: MouseEvent) => {
+    if (servicesMegaMenuOverview?.getAttribute("data-active") === "true") {
+      servicesMegaMenuOverview?.setAttribute("data-active", "false");
+
+      gsap.to(servicesMegaMenuOverview, {
+        opacity: 0,
+        translateY: "-10%",
+        duration: 0.3,
+        ease: "power1.out",
+        onComplete: () => {
+          servicesMegaMenuOverview?.classList.add("invisible");
+        },
+      });
+    }
+
+    const activeEl = document.querySelector(
+      ".service_item[data-active='true']",
+    );
+    const currentEl = e.target as HTMLAnchorElement;
+
+    if (
+      activeEl?.getAttribute("data-id") === currentEl.getAttribute("data-id")
+    ) {
+      return;
+    }
+
+    const activeItem = document.querySelector(
+      '.services_individual_overview[data-active="true"]',
+    );
+    activeEl?.setAttribute("data-active", "false");
+
+    if (activeItem) {
+      activeItem.setAttribute("data-active", "false");
+
+      gsap.to(activeItem, {
+        opacity: 0,
+        translateY: "-5%",
+        duration: 0.3,
+        ease: "power1.out",
+        onComplete: () => {
+          activeItem.classList.add("invisible");
+        },
+      });
+    }
+
+    const currentItem = document.querySelector(
+      `.services_individual_overview[data-id='${currentEl.getAttribute("data-id")}']`,
+    );
+    currentEl.setAttribute("data-active", "true");
+    currentItem?.setAttribute("data-active", "true");
+
+    if (currentItem) {
+      currentItem.classList.remove("invisible");
+      gsap.fromTo(
+        currentItem,
+        {
+          opacity: 0,
+          translateY: "-5%",
+        },
+        {
+          opacity: 1,
+          delay: 0.3,
+          translateY: "0%",
+          duration: 0.3,
+          ease: "power1.out",
+        },
+      );
+    }
+  };
+
+  const handleMouseLeave = () => {
+    const activeEl = document.querySelector(
+      ".service_item[data-active='true']",
+    );
+    activeEl?.setAttribute("data-active", "false");
+
+    const activeItem = document.querySelector(
+      '.services_individual_overview[data-active="true"]',
+    );
+    activeItem?.setAttribute("data-active", "false");
+
+    if (activeItem) {
+      gsap.to(activeItem, {
+        opacity: 0,
+        translateY: "-5%",
+        duration: 0.3,
+        ease: "power1.out",
+        onComplete: () => {
+          activeItem.classList.add("invisible");
+        },
+      });
+    }
+
+    servicesMegaMenuOverview?.classList.remove("invisible");
+    servicesMegaMenuOverview?.setAttribute("data-active", "true");
+
+    gsap.to(servicesMegaMenuOverview, {
+      opacity: 1,
+      translateY: "0%",
+      duration: 0.3,
+      delay: 0.3,
+      ease: "power1.out",
+    });
+  };
+
+  serviceItems.forEach((el) => {
+    el.addEventListener("mouseenter", handleMouseEnter);
+    // el.addEventListener("mouseleave", handleMouseLeave);
+  });
+
+  (
+    document.querySelector("#service_items_container") as HTMLElement
+  )?.addEventListener("mouseleave", handleMouseLeave);
+</script>

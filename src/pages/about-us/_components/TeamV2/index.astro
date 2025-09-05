@@ -1,0 +1,199 @@
+---
+import Card from "./Card.astro";
+import SectionHeading from "@components/SectionHeading.astro";
+import type { IAboutUsPageTeam } from "@api/pages/types";
+
+interface Props {
+  data: IAboutUsPageTeam;
+}
+
+const { data } = Astro.props as Props;
+---
+
+<div class="container mx-auto lg:py-40 py-10">
+  <SectionHeading>{data.heading}</SectionHeading>
+  <div class="flex w-full relative">
+    <div
+      id="team_cards_container"
+      class="flex w-full flex-col lg:mt-24 mt-10 lg:gap-y-20 gap-y-10"
+    >
+      {
+        data.team.map((el) => (
+          <Card
+            socials={el.socials}
+            name={el.name}
+            title={el.designation}
+            image={el.image}
+            quote={el.quote}
+          />
+        ))
+      }
+    </div>
+    <div
+      class="absolute top-0 left-0 w-full hidden lg:flex pointer-events-none"
+    >
+      <div
+        id="team_content_container"
+        class="grid grid-cols-12 h-[calc(100vh-72px)] w-full"
+      >
+        <div class="col-span-6"></div>
+        <div class="col-span-6 relative w-full h-full">
+          {
+            data.team.map((el, i) => {
+              return (
+                <div class="flex flex-col justify-center absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 team_content">
+                  <span class="lg:text-4xl text-2xl leading-normal quote">
+                    “{el.quote}”
+                  </span>
+                  <span class="lg:text-3xl text-xl lg:mt-10 mt-3 name">
+                    - {el.name}
+                  </span>
+                  <span class="lg:text-neutral-500 text-neutral-400 mt-1 ml-4 title text-lg">
+                    {el.designation}
+                  </span>
+                </div>
+              );
+            })
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { ScrollTrigger } from "gsap/ScrollTrigger";
+  import { SplitText } from "gsap/SplitText";
+  import gsap from "gsap";
+
+  gsap.registerPlugin(ScrollTrigger, SplitText);
+
+  const mm = gsap.matchMedia();
+
+  mm.add("(min-width: 1024px)", () => {
+    const teamCards = document.querySelectorAll(".team_card");
+    const teamContents = document.querySelectorAll(".team_content");
+
+    teamContents.forEach((el) => {
+      gsap.set(el.querySelector(".quote"), {
+        opacity: 0,
+        y: 50,
+        filter: "blur(10px)",
+      });
+
+      gsap.set(el.querySelector(".name"), {
+        opacity: 0,
+        y: 50,
+        filter: "blur(10px)",
+      });
+
+      gsap.set(el.querySelector(".title"), {
+        opacity: 0,
+        y: 50,
+        filter: "blur(10px)",
+      });
+    });
+
+    const handleEnter = (index: number) => {
+      const entryContent = teamContents[index];
+
+      gsap.to(entryContent.querySelector(".quote"), {
+        opacity: 1,
+        y: 0,
+        filter: "blur(0px)",
+      });
+
+      gsap.to(entryContent.querySelector(".name"), {
+        opacity: 1,
+        y: 0,
+        filter: "blur(0px)",
+      });
+
+      gsap.to(entryContent.querySelector(".title"), {
+        opacity: 1,
+        y: 0,
+        filter: "blur(0px)",
+      });
+
+      if (index !== 0) {
+        const exitContent = teamContents[index - 1];
+
+        gsap.to(exitContent.querySelector(".quote"), {
+          opacity: 0,
+          y: -50,
+          filter: "blur(10px)",
+        });
+
+        gsap.to(exitContent.querySelector(".name"), {
+          opacity: 0,
+          y: -50,
+          filter: "blur(10px)",
+        });
+
+        gsap.to(exitContent.querySelector(".title"), {
+          opacity: 0,
+          y: -50,
+          filter: "blur(10px)",
+        });
+      }
+    };
+
+    const handleEnterBack = (index: number) => {
+      const entryContent = teamContents[index];
+      gsap.to(entryContent.querySelector(".quote"), {
+        opacity: 1,
+        y: 0,
+        filter: "blur(0px)",
+      });
+
+      gsap.to(entryContent.querySelector(".name"), {
+        opacity: 1,
+        y: 0,
+        filter: "blur(0px)",
+      });
+
+      gsap.to(entryContent.querySelector(".title"), {
+        opacity: 1,
+        y: 0,
+        filter: "blur(0px)",
+      });
+      if (index !== teamContents.length - 1) {
+        const exitContent = teamContents[index + 1];
+        gsap.to(exitContent.querySelector(".quote"), {
+          opacity: 0,
+          y: 50,
+          filter: "blur(10px)",
+        });
+
+        gsap.to(exitContent.querySelector(".name"), {
+          opacity: 0,
+          y: 50,
+          filter: "blur(10px)",
+        });
+
+        gsap.to(exitContent.querySelector(".title"), {
+          opacity: 0,
+          y: 50,
+          filter: "blur(10px)",
+        });
+      }
+    };
+
+    teamCards.forEach((card, i) => {
+      ScrollTrigger.create({
+        trigger: card,
+        start: "top 40%",
+        end: "bottom 60%",
+        onEnter: () => handleEnter(i),
+        onEnterBack: () => handleEnterBack(i),
+      });
+    });
+
+    ScrollTrigger.create({
+      trigger: "#team_cards_container",
+      start: "top 72px",
+      end: "bottom 90%",
+      pin: "#team_content_container",
+    });
+  });
+</script>

@@ -1,0 +1,107 @@
+---
+import { getMediaUrl } from "@utils/index";
+import type { IContactPageAddressSection } from "@api/pages/types";
+
+interface Props {
+  data: IContactPageAddressSection;
+}
+
+const { data } = Astro.props as Props;
+
+---
+<!-- Location Section -->
+<div class="md:grid md:grid-cols-2 md:grid-rows-2 md:min-h-screen">
+  <!-- India Section -->
+  <div class="md:col-start-2 md:row-start-1 flex items-center">
+    <div class="flex flex-col p-6 w-full">
+      <!-- Small screen image -->
+      <div class="md:hidden mb-6 overflow-hidden rounded-lg">
+        <img
+          src={getMediaUrl(data.india.image)}
+          alt={data.india.image.alt || "India Office"}
+          class="w-full h-80 object-cover"
+        />
+      </div>
+      <!-- Text content -->
+      <div class="text-start flex flex-col gap-4 md:ml-16">
+        <h1 class="text-4xl mb-2">India</h1>
+        <p class="text-xl text-neutral-400 max-w-xs">
+          {data.india.address}
+        </p>
+        <a href={data.india.locationLink} target="_blank">
+          <svg
+          xmlns="http://www.w3.org/2000/svg"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke-width="1.5"
+          stroke="currentColor"
+          class="size-6"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="m4.5 19.5 15-15m0 0H8.25m11.25 0v11.25"
+          />
+        </svg>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- India Image big screen -->
+  <div class="hidden md:block overflow-hidden">
+    <img
+      src={getMediaUrl(data.india.image)}
+      alt={data.india.image.alt || "India Office"}
+      class="w-full h-[90vh] object-cover"
+    />
+  </div>
+
+  <!-- USA Section -->
+<div class="md:col-start-1 md:row-start-2 flex items-center">
+  <div class="flex flex-col md:flex-row md:items-center p-6 w-full">
+    <!-- Small screen image -->
+    <div class="md:hidden mb-6 overflow-hidden rounded-lg">
+      <img
+        src={getMediaUrl(data.usa.image)}
+        alt={data.usa.image.alt || "USA Office"}
+        class="w-full h-80 object-cover"
+      />
+    </div>
+    <!-- Text content moved right -->
+    <div class="flex flex-col gap-4 md:ml-32 lg:ml-40">
+      <h1 class="text-4xl mb-2">USA</h1>
+      <p class="text-xl text-neutral-400 max-w-xs">
+       {data.usa.address}
+      </p>
+      <a href={data.usa.locationLink} target="_blank">
+        <svg
+        xmlns="http://www.w3.org/2000/svg"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke-width="1.5"
+        stroke="currentColor"
+        class="size-6"
+      >
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          d="m4.5 19.5 15-15m0 0H8.25m11.25 0v11.25"
+        />
+      </svg>
+      </a>
+      
+    </div>
+  </div>
+</div>
+
+
+  <!-- USA Image big screen -->
+  <div class="hidden md:block overflow-hidden">
+    <img
+      src={getMediaUrl(data.usa.image)}
+      alt={data.usa.image.alt || "USA Office"}
+      class="w-full h-[90vh] object-cover"
+    />
+  </div>
+</div>

@@ -1,0 +1,244 @@
+---
+import Button from "@components/Button/index.astro";
+import SectionHeading from "@components/SectionHeading.astro";
+import type { ICareerJoinUsSection } from "@api/pages/types";
+import { getMediaUrl } from "@utils/index";
+
+const { data } = Astro.props;
+---
+
+<!-- Get to know us section -->
+<section class="bg-white">
+  <div class="w-full mx-auto container px-3 sm:px-6 lg:px-8">
+    <div
+      class="grid grid-cols-12 gap-4 sm:gap-6 lg:gap-8 items-center min-h-screen overflow-hidden"
+      id="get_to_know_us_grid"
+    >
+      <!-- Left Card -->
+      <div class="card col-span-3 row-start-1 col-start-1 overflow-hidden w-full h-50 sm:h-56 md:h-64 lg:h-72">
+        <img
+          src={getMediaUrl(data.images[0]) || "/placeholder.svg"}
+          class="w-[115%] sm:w-full h-full object-cover will-change-transform"
+        />
+      </div>
+
+      <!-- Right Card -->
+      <div
+        class="card col-span-3 col-start-10 row-span-2 overflow-hidden w-full h-40 sm:h-56 md:h-64 lg:h-72"
+      >
+        <img
+          src={getMediaUrl(data.images[1]) || "/placeholder.svg"}
+          class="w-[115%] sm:w-full h-full object-cover will-change-transform"
+        />
+      </div>
+
+      <!-- Central Content -->
+      <div
+      class="col-span-6 col-start-4 row-start-2 flex flex-col items-center justify-center 
+      text-center sticky-content sticky top-[8vh] z-10 transition-opacity duration-100 
+      space-y-4 sm:space-y-6 min-w-[300px] md:min-w-[400px] lg:min-w-[500px]"
+    >
+      <SectionHeading class="text-xl sm:text-2xl md:text-3xl lg:text-6xl">
+        Join us, you'll<br />like it here!
+      </SectionHeading>
+      <Button>GET TO KNOW US</Button>
+    </div>
+    
+      <!-- Bottom Cards -->
+      <div
+        class="card col-span-3 row-start-3 overflow-hidden w-full h-40 sm:h-56 md:h-64 lg:h-72"
+      >
+        <img
+          src={getMediaUrl(data.images[2]) || "/placeholder.svg"}
+          class="w-[115%] sm:w-full h-full object-cover will-change-transform"
+        />
+      </div>
+
+      <div
+        class="card col-span-3 col-start-8 row-start-4 overflow-hidden w-full h-40 sm:h-56 md:h-64 lg:h-72"
+      >
+        <img
+          src={getMediaUrl(data.images[3]) || "/placeholder.svg"}
+          class="w-[115%] sm:w-full h-full object-cover will-change-transform"
+        />
+      </div>
+
+      <div
+        class="card col-span-3 col-start-2 row-start-6 overflow-hidden w-full h-40 sm:h-56 md:h-64 lg:h-72"
+      >
+        <img
+          src={getMediaUrl(data.images[4]) || "/placeholder.svg"}
+          class="w-[115%] sm:w-full h-full object-cover will-change-transform"
+        />
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<script>
+function waitForGSAP() {
+  return new Promise<void>((resolve) => {
+    if (typeof window !== 'undefined' && window.gsap && window.ScrollTrigger) {
+      resolve();
+      return;
+    }
+    
+    // Poll for GSAP availability
+    const checkGSAP = setInterval(() => {
+      if (typeof window !== 'undefined' && window.gsap && window.ScrollTrigger) {
+        clearInterval(checkGSAP);
+        resolve();
+      }
+    }, 50);
+    
+    // Timeout after 5 seconds
+    setTimeout(() => {
+      clearInterval(checkGSAP);
+      console.warn('GSAP libraries not loaded within timeout');
+      resolve();
+    }, 5000);
+  });
+}
+
+// Wait for all images to load before initializing animations
+function waitForImages() {
+  return new Promise<void>((resolve) => {
+    const images = document.querySelectorAll('#get_to_know_us_grid img');
+    let loadedCount = 0;
+    const totalImages = images.length;
+
+    if (totalImages === 0) {
+      resolve();
+      return;
+    }
+
+    function imageLoaded() {
+      loadedCount++;
+      if (loadedCount === totalImages) {
+        setTimeout(resolve, 200);
+      }
+    }
+
+    images.forEach((img) => {
+      const imageEl = img as HTMLImageElement;
+      if (imageEl.complete && imageEl.naturalHeight !== 0) {
+        imageLoaded();
+      } else {
+        imageEl.addEventListener('load', imageLoaded);
+        imageEl.addEventListener('error', imageLoaded);
+      }
+    });
+  });
+}
+
+async function animate() {
+  try {
+    await waitForGSAP();
+    
+    // Register plugin after GSAP is confirmed loaded
+    if (typeof window !== 'undefined' && window.gsap && window.ScrollTrigger) {
+      window.gsap.registerPlugin(window.ScrollTrigger);
+    } else {
+      console.error('GSAP or ScrollTrigger not available');
+      return;
+    }
+    
+    // Wait for images to load
+    await waitForImages();
+    
+    // Refresh ScrollTrigger to recalculate positions
+    window.ScrollTrigger.refresh();
+    
+    await new Promise(resolve => setTimeout(resolve, 100));
+
+    window.ScrollTrigger.create({
+      trigger: "#get_to_know_us_grid",
+      start: "top -=130",
+      end: "bottom bottom",
+      pin: "#get_to_know_us_sticky",
+      pinSpacing: false,
+      scrub: true,
+      onLeave: () => window.gsap.to("#get_to_know_us_sticky", { opacity: 1, duration: 0.3 }),
+      onEnterBack: () => window.gsap.to("#get_to_know_us_sticky", { opacity: 1, duration: 0.3 })
+    });
+
+    window.gsap.utils.toArray("#get_to_know_us_grid .card").forEach((card) => {
+      const cardEl = card as HTMLElement;
+      const img = cardEl.querySelector("img");
+      if (img) {
+        window.gsap.fromTo(img,
+          { yPercent: -20, scale: 1.5 },
+          {
+            yPercent: 30,
+            ease: "power1.out",
+            scrollTrigger: {
+              trigger: cardEl,
+              start: "top 40%",
+              end: "bottom top",
+              scrub: true,
+            }
+          }
+        );
+      }
+    });
+    
+    console.log('GSAP animations initialized successfully');
+  } catch (error) {
+    console.error('Error initializing animations:', error);
+  }
+}
+
+let animationInitialized = false;
+
+async function initializeOnce() {
+  if (animationInitialized) return;
+  animationInitialized = true;
+  await animate();
+}
+
+// Multiple initialization strategies for reliability
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initializeOnce);
+} else {
+  // DOM already loaded, initialize immediately
+  initializeOnce();
+}
+
+// Backup initialization on window load
+window.addEventListener("load", () => {
+  if (!animationInitialized) {
+    initializeOnce();
+  }
+});
+
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting && !animationInitialized) {
+      initializeOnce();
+    }
+  });
+});
+
+// Observe the grid element when it becomes available
+const checkForGrid = setInterval(() => {
+  const grid = document.querySelector('#get_to_know_us_grid');
+  if (grid) {
+    observer.observe(grid);
+    clearInterval(checkForGrid);
+  }
+}, 100);
+
+// Handle page visibility changes (back/forward navigation)
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && animationInitialized) {
+    ScrollTrigger.refresh();
+  }
+});
+
+window.addEventListener('resize', () => {
+  if (animationInitialized) {
+    ScrollTrigger.refresh();
+  }
+});
+</script>

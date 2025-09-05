@@ -1,0 +1,123 @@
+---
+import cn from "@utils/index";
+import Button from "@components/Button/index.astro";
+import SectionHeading from "@components/SectionHeading.astro";
+import type { IHomePage } from "@api/pages/types";
+import { getLink, getMediaUrl } from "@utils/index";
+
+interface Props {
+  data: IHomePage["services"];
+}
+
+const { data }: Props = Astro.props;
+---
+
+<div class="container mx-auto lg:py-40 py-10 flex flex-col">
+  <SectionHeading>{data.heading}</SectionHeading>
+  <div id="services_container" class="flex flex-col w-full lg:mt-24 mt-10">
+    {
+      data.list.slice(0, 5).map((el, i, arr) => (
+        <div
+          data-id={i}
+          class={cn(
+            "w-full grid grid-cols-12 lg:gap-x-10 bg-white border-neutral-400 py-10 border-t services_item",
+            {
+              "border-b": i === arr.length - 1,
+            },
+          )}
+        >
+          <div class="flex w-full flex-col col-span-12 lg:col-span-9 pb-0 lg:pb-20">
+            <h4 class="lg:text-5xl text-2xl">{el.title}</h4>
+            <div class="grid grid-cols-12 w-full mt-5 lg:mt-10">
+              <div class="flex flex-col lg:col-span-6 col-span-12">
+                <span class="lg:text-lg text-base">{el.shortDescription}</span>
+                <a
+                  class="lg:mt-10 mt-3 mb-5 lg:mb-0"
+                  href={getLink(`/services/${el.slug}`)}
+                >
+                  <Button>VIEW MORE</Button>
+                </a>
+              </div>
+              <div class="hidden lg:flex flex-col col-span-6 items-center">
+                <div class="flex flex-col gap-y-4">
+                  {(el.subServices || []).map((ell) => (
+                    <a
+                      href={getLink(`/services/${el.slug}/${ell.slug}`)}
+                      class="text-2xl"
+                    >
+                      {ell.title}
+                    </a>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-3 col-span-12 xl:h-[450px] lg:h-[400px] h-[300px]">
+            <video
+              class="w-full h-full object-cover"
+              src={getMediaUrl(el.video)}
+              autoplay
+              muted
+              loop
+              playsinline
+            />
+          </div>
+          {/* <div class="lg:col-span-3 col-span-12 bg-radial-[at_100%_100%] from-[#0EC790] to-dark to-60% h-full min-h-[300px]" /> */}
+        </div>
+      ))
+    }
+  </div>
+  <div class="services_spacer"></div>
+</div>
+
+<script>
+  import gsap from "gsap";
+  import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  const servicesItems = document.querySelectorAll(
+    ".services_item",
+  ) as NodeListOf<HTMLElement>;
+
+  const itemsOffsetHeight: Record<number, number> = {};
+
+  servicesItems.forEach((item, i) => {
+    const itemHeight = item.offsetHeight;
+
+    itemsOffsetHeight[i] = itemHeight;
+    if (i === 0) return;
+    let startPoint = 0;
+
+    for (let j = 0; j < i; j++) {
+      startPoint += itemsOffsetHeight[j];
+    }
+
+    gsap.to(item, {
+      translateY: `-${startPoint - 108 * i}px`,
+      ease: "none",
+      scrollTrigger: {
+        trigger: item,
+        start: `-${startPoint}px ${150 - 108 * (i - 1)}px`,
+        end: `bottom ${itemsOffsetHeight[i - 1] + 150}px`,
+        scrub: true,
+      },
+    });
+  });
+
+  gsap.to("#services_container", {
+    translateY: "-78px",
+    scrollTrigger: {
+      trigger: "#services_container",
+      start: "top 150px",
+      end: `bottom 100%-=${itemsOffsetHeight[servicesItems.length - 1]}px`,
+      scrub: true,
+      pin: true,
+    },
+  });
+
+  (document.querySelector(".services_spacer") as HTMLElement).style.height = `${
+    itemsOffsetHeight[servicesItems.length - 1]
+  }px`;
+</script>

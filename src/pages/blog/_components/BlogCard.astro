@@ -1,0 +1,40 @@
+---
+import type { IBlog } from "@api/masters/types";
+import { getMediaUrl } from "@utils/index";
+
+interface Props {
+  post: IBlog;
+  featured: boolean;
+}
+
+const { post, featured } = Astro.props;
+const imageUrl = getMediaUrl(post.image);
+---
+
+<article class={`flex flex-col bg-white overflow-hidden h-full ${featured ? 'lg:col-span-2 lg:row-span-2' : ''}`}>
+  <div class="relative w-full overflow-hidden">
+    <div class={`${featured ? 'aspect-[4/3] lg:aspect-[3/2]' : 'aspect-[16/9]'} w-full`}>
+      <img 
+        src={imageUrl} 
+        alt={post.title} 
+        class="w-full h-full object-cover" 
+      />
+    </div>
+  </div>
+  
+  <div class={`flex flex-col flex-grow p-4 ${featured ? 'lg:p-6' : ''}`}>
+    <div class="flex items-center gap-4 mb-4">
+      <span class="bg-white text-black px-3 py-1.5 rounded-full text-sm  border border-black">
+        {post.category?.title || 'Uncategorized'}
+      </span>
+      <span class="text-black text-sm font-normal">
+        {post.infoText || '5 MIN READ'}
+      </span>
+    </div>
+    
+    <h2 class={`text-black leading-tight m-0  flex-grow ${featured ? 'text-2xl lg:text-3xl' : 'text-xl lg:text-2xl'}`}>
+      {post.title}
+    </h2>
+  </div>
+</article>
+

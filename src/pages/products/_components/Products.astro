@@ -1,0 +1,261 @@
+---
+import Button from "@components/Button/index.astro";
+
+const products = [
+  {
+    name: "Yolo Books",
+    number: "01",
+    description: "Transform your sales team performance through intelligent automation and real-time insights across multiple industries.",
+    features: [
+      "GST Compliance & E-Way Bill",
+      "Tally Integration", 
+      "Real-time finance reports",
+      "Invoice & Billing Management",
+      "Bank Reconciliation"
+    ],
+    imageUrl: "http://localhost:3000/api/media/file/About%20Us%20Intro%20pic-1.webp",
+    buttonText: "SEE MORE"
+  },
+  {
+    name: "Yolo Field Force",
+    number: "02",
+    description: "Transform your sales team performance through intelligent automation and real-time insights across multiple industries.",
+    features: [
+      "Field Team Management",
+      "Route Optimization",
+      "Real-time Tracking",
+      "Performance Analytics",
+      "Mobile App Integration"
+    ],
+    imageUrl: "http://localhost:3000/api/media/file/About%20Us%20Intro%20pic-1.webp",
+    buttonText: "SEE MORE"
+  },
+  {
+    name: "Yolo Manufacture",
+    number: "03",
+    description: "Optimize your manufacturing processes with intelligent production planning and quality control systems.",
+    features: [
+      "Production Planning",
+      "Quality Control",
+      "Inventory Management",
+      "Machine Monitoring",
+      "Process Automation"
+    ],
+    imageUrl: "http://localhost:3000/api/media/file/About%20Us%20Intro%20pic-1.webp",
+    buttonText: "SEE MORE"
+  },
+  {
+    name: "Yolo Inventory",
+    number: "04",
+    description: "Maximize inventory efficiency with AI-powered demand forecasting and automated stock management.",
+    features: [
+      "AI Demand Forecasting",
+      "Automated Stock Management",
+      "Real-time Inventory Tracking",
+      "Reorder Point Alerts",
+      "Multi-location Support"
+    ],
+    imageUrl: "http://localhost:3000/api/media/file/About%20Us%20Intro%20pic-1.webp",
+    buttonText: "SEE MORE"
+  },
+  {
+    name: "Yolo DMS",
+    number: "05",
+    description: "Manage your entire distribution network with intelligent automation and real-time visibility across all channels.",
+    features: [
+      "Distribution Network Management",
+      "Channel Automation",
+      "Real-time Visibility",
+      "Order Processing",
+      "Delivery Tracking"
+    ],
+    imageUrl: "http://localhost:3000/api/media/file/About%20Us%20Intro%20pic-1.webp",
+    buttonText: "SEE MORE"
+  },
+  {
+    name: "Yolo Bot",
+    number: "06",
+    description: "Your intelligent companion that transforms data into actionable insights for sales, manufacturing, and operations.",
+    features: [
+      "Intelligent Data Analysis",
+      "Actionable Insights",
+      "Sales Optimization",
+      "Manufacturing Intelligence",
+      "Operational Automation"
+    ],
+    imageUrl: "http://localhost:3000/api/media/file/About%20Us%20Intro%20pic-1.webp",
+    buttonText: "SEE MORE"
+  }
+];
+
+const backgrounds = [
+  "bg-blue-300",
+  "bg-[#E55449]", 
+  "bg-[#FADB82]",
+  "bg-[#227D06]",
+  "bg-white",
+  "bg-dark"
+];
+
+const textColors = [
+  "text-white",
+  "text-white", 
+  "text-dark",
+  "text-white",
+  "text-gray-900",
+  "text-white"
+];
+---
+
+<div class="w-full">
+  {products.map((product, index) => (
+    <div class="product-block">
+      <!-- Product Basic Info Section -->
+      <div class="w-full border border-gray-200 basic-info">
+        <div class="flex items-center justify-end py-16 px-8 border-b border-gray-200">
+          <div class="flex-1 ml-36">
+            <h2 class="text-4xl text-black">
+              {product.name}
+              <sup class="align-super text-sm text-gray-400 ml-2 mt-1">{product.number}</sup>
+            </h2>
+          </div>
+          <div class="flex justify-end mr-36">
+            <p class="text-lg text-black max-w-md leading-relaxed">
+              {product.description}
+            </p>
+          </div>
+        </div>
+      </div>
+  
+      <!-- Product Detail Section -->
+      <section class={`${backgrounds[index]} product-detail-section`} data-product-index={index}>
+        <div class="max-w-7xl mx-auto px-8 py-8">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center min-h-[80vh]">
+            <!-- Left -->
+            <div class="flex flex-col gap-8">
+              <div class="flex items-center gap-2">
+                <h1 class={`text-6xl ${textColors[index]}`}>{product.name}</h1>
+                <sup class={`ml-2 mt-1 ${textColors[index]}`}>{product.number}</sup>
+              </div>
+              <Button class={`hover:bg-white hover:text-black border ${textColors[index]} border-current`}>
+                {product.buttonText}
+              </Button>
+              <img src={product.imageUrl} alt={`${product.name} product image`} class="w-full h-full object-cover min-h-[300px]" />
+            </div>
+  
+            <!-- Right -->
+            <div class="flex flex-col gap-12">
+              <p class={`max-w-lg text-2xl ${textColors[index]}`}>{product.description}</p>
+              <div class="flex flex-col">
+                {product.features.map((feature: string) => (
+                  <div class="accordion-item border-b border-current/20 last:border-b-0">
+                    <button class="accordion-trigger flex items-center justify-between py-6 w-full text-left cursor-pointer">
+                      <span class={`text-2xl ${textColors[index]}`}>{feature}</span>
+                      <svg class={`w-6 h-6 ${textColors[index]}`} viewBox="0 0 24 24" fill="none">
+                        <line x1="4" y1="12" x2="20" y2="12" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                        <line class="v-line transition-transform duration-300" x1="12" y1="4" x2="12" y2="20" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                      </svg>
+                    </button>
+                    <div class="accordion-content overflow-hidden h-0">
+                      <div class={`pb-6 text-xl ${textColors[index]}/80`}>
+                        <p>Additional details about {feature.toLowerCase()} will appear here.</p>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  ))}
+  
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', async () => {
+    // Load GSAP and ScrollTrigger
+    const { gsap } = await import('gsap');
+    const { ScrollTrigger } = await import('gsap/ScrollTrigger');
+    
+    gsap.registerPlugin(ScrollTrigger);
+
+    // Initialize accordion functionality
+    const items = Array.from(document.querySelectorAll('.accordion-item'));
+
+    items.forEach((item) => {
+      const trigger = item.querySelector('.accordion-trigger');
+      const content = item.querySelector('.accordion-content');
+      const vLine = item.querySelector('.v-line');
+
+      if (!(trigger instanceof HTMLElement) || !(content instanceof HTMLElement) || !(vLine instanceof SVGLineElement)) return;
+
+      content.style.height = '0px';
+      content.style.overflow = 'hidden';
+      content.style.transition = 'height 400ms ease';
+
+      trigger.addEventListener('click', () => {
+        const isOpen = item.classList.contains('open');
+
+        // close other items
+        items.forEach((other) => {
+          if (other !== item) {
+            other.classList.remove('open');
+            const oc = other.querySelector('.accordion-content');
+            const ov = other.querySelector('.v-line');
+            if (oc instanceof HTMLElement) oc.style.height = '0px';
+            if (ov instanceof SVGLineElement) {
+              ov.style.transformOrigin = 'center';
+              ov.style.transform = 'scaleY(1)';
+            }
+          }
+        });
+
+        if (isOpen) {
+          item.classList.remove('open');
+          content.style.height = '0px';
+          vLine.style.transformOrigin = 'center';
+          vLine.style.transform = 'scaleY(1)';
+        } else {
+          item.classList.add('open');
+          content.style.height = content.scrollHeight + 'px';
+          vLine.style.transformOrigin = 'center';
+          vLine.style.transform = 'scaleY(0)';
+        }
+      });
+
+      window.addEventListener('resize', () => {
+        if (item.classList.contains('open')) {
+          content.style.height = content.scrollHeight + 'px';
+        }
+      });
+    });
+
+   // GSAP Animations
+const productBlocks = gsap.utils.toArray('.product-block');
+
+productBlocks.forEach((block) => {
+  gsap.fromTo(block,
+    { opacity: 0, y: 100 },
+    {
+      opacity: 1,
+      y: 0,
+      
+      duration: 1,
+      ease: "power3.out",
+      scrollTrigger: {
+        trigger: block,
+        start: "top 80%",
+        end: "bottom 60%",
+        toggleActions: "play reverse play reverse",
+      }
+    }
+  );
+});
+
+    
+  });
+</script>
+
+

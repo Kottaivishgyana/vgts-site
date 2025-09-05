@@ -1,0 +1,99 @@
+---
+import type { IAiModel } from "@api/masters/types";
+import { RichText } from "@components/RichText";
+
+interface Props {
+  data: IAiModel;
+}
+
+const { data } = Astro.props as Props;
+const items = data.accordion?.accordionItems || [];
+const title = data.accordion?.accordionTitle || "";
+---
+
+<section class=" ">
+  <div class="container mx-auto px-8">
+    <div class="grid lg:grid-cols-3 gap-16 lg:py-32 py-10">
+      <div>
+        <h3 class="text-4xl md:text-6xl font-light mb-8">{title }</h3>
+      </div>
+      
+      <div class="lg:col-span-2 space-y-6">
+        {items.length === 0 && (
+          <div class="text-gray-500">No features available.</div>
+        )}
+        {items.map((it) => (
+          <div class="accordion-item border-b border-white/20">
+            <button class="accordion-trigger flex items-center justify-between w-full text-left cursor-pointer group border-b border-black pb-5 product-accordion-trigger transition-colors duration-800">
+              <span class="text-lg lg:text-xl text-black group-hover:opacity-80 transition-opacity product-feature-text">
+                {it.itemTitle}
+              </span>
+              <div class="w-6 h-6 text-black transition-transform duration-300 group-hover:scale-110 product-accordion-icon">
+                <svg viewBox="0 0 24 24" fill="none" class="w-full h-full">
+                  <line x1="4" y1="12" x2="20" y2="12" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                  <line class="v-line transition-transform duration-300" x1="12" y1="4" x2="12" y2="20" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                </svg>
+              </div>
+            </button>
+            <div class="accordion-content overflow-hidden h-0">
+              <div class="pb-4 pt-5 text-base text-black opacity-90 product-accordion-content transition-colors duration-800">
+                <RichText data={it.itemContent} />
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const accordionItems = document.querySelectorAll('.accordion-item');
+
+  accordionItems.forEach((item) => {
+    const trigger = item.querySelector('.accordion-trigger');
+    const content = item.querySelector('.accordion-content');
+    const vLine = item.querySelector('.v-line');
+
+    if (!(trigger instanceof HTMLElement) || !(content instanceof HTMLElement) || !(vLine instanceof SVGLineElement)) return;
+
+    content.style.height = '0px';
+    content.style.overflow = 'hidden';
+    content.style.transition = 'height 400ms ease';
+
+    trigger.addEventListener('click', () => {
+      const isOpen = item.classList.contains('open');
+
+      accordionItems.forEach((other) => {
+        if (other !== item) {
+          other.classList.remove('open');
+          const oc = other.querySelector('.accordion-content');
+          const ov = other.querySelector('.v-line');
+          if (oc instanceof HTMLElement) oc.style.height = '0px';
+          if (ov instanceof SVGLineElement) {
+            ov.style.transformOrigin = 'center';
+            ov.style.transform = 'scaleY(1)';
+          }
+        }
+      });
+
+      if (isOpen) {
+        item.classList.remove('open');
+        content.style.height = '0px';
+        vLine.style.transformOrigin = 'center';
+        vLine.style.transform = 'scaleY(1)';
+      } else {
+        item.classList.add('open');
+        content.style.height = content.scrollHeight + 'px';
+        vLine.style.transformOrigin = 'center';
+        vLine.style.transform = 'rotate(-90deg)';
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      if (item.classList.contains('open')) {
+        content.style.height = content.scrollHeight + 'px';
+      }
+    });
+  });
+</script>

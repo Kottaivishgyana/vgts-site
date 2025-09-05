@@ -1,0 +1,29 @@
+---
+import SectionHeading from "@components/SectionHeading.astro";
+import ArrowUpRight from "@icons/ArrowUpRight.astro";
+
+interface Props {
+  data: { slug: string; title: string }[];
+}
+
+const { data } = Astro.props as Props;
+---
+
+<div class="container mx-auto flex flex-col lg:py-40 py-10">
+    
+  <SectionHeading class="">Explore Our Services</SectionHeading>
+
+  <div class="grid grid-cols-12 lg:mt-24 mt-10 lg:gap-10 gap-y-5">
+    {
+      data.map((el) => (
+        <a
+          href={`/services/${el.slug}`}
+          class="lg:col-span-6 col-span-12 flex w-full justify-between items-end lg:pb-5 pb-3 border-b border-neutral-600"
+        >
+          <span class="lg:text-4xl text-2xl lg:leading-normal">{el.title}</span>
+          <ArrowUpRight class="w-12 h-auto" />
+        </a>
+      ))
+    }
+  </div>
+</div>

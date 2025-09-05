@@ -1,0 +1,124 @@
+---
+import SectionHeading from "@components/SectionHeading.astro";
+import type { IAboutUsPageJourney } from "@api/pages/types";
+
+interface Props {
+  data: IAboutUsPageJourney;
+}
+
+const { data } = Astro.props as Props;
+---
+
+<div class="flex w-full bg-dark text-white">
+  <div class="container mx-auto lg:py-40 py-10">
+    <div class="flex w-full lg:justify-between lg:flex-row flex-col">
+      <SectionHeading>{data.heading}</SectionHeading>
+      <span
+        id="journey_description"
+        class="lg:text-xl text-lg leading-relaxed max-w-[360px] lg:mt-0 mt-5"
+        >{data.description}</span
+      >
+    </div>
+    <div class="grid grid-cols-12 w-full lg:mt-40 mt-10 lg:px-10">
+      <div
+        class="col-span-12 lg:col-span-5 flex flex-col relative lg:pl-20 pl-5 lg:gap-y-64 gap-y-20"
+      >
+        <div class="absolute top-0 left-0 w-0.5 h-0 bg-white z-10 h-ruler">
+        </div>
+        <div
+          class="absolute top-0 left-0 w-0.5 h-full bg-neutral-700 z-0 h-ruler-fade"
+        >
+        </div>
+        {
+          data.timeline.map((el) => (
+            <div class="flex flex-col journey_item w-full">
+              <div class="flex items-center max-w-3xl">
+                <span class="lg:text-3xl text-xl mr-4">•</span>
+                <h6 class="lg:text-6xl text-3xl year whitespace-nowrap">{el.year}</h6>
+              </div>
+              <span class="mt-5 lg:text-2xl text-base leading-normal description">
+                {el.description}
+              </span>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  import gsap from "gsap";
+  import { ScrollTrigger } from "gsap/ScrollTrigger";
+  import { SplitText } from "gsap/SplitText";
+
+  gsap.registerPlugin(ScrollTrigger, SplitText);
+
+  window.addEventListener("load", () => document.fonts.ready.then(animate));
+
+  function animate() {
+    const descriptionSplit = new SplitText("#journey_description", {
+      type: "words",
+    });
+
+    gsap.from(descriptionSplit.words, {
+      opacity: 0.2,
+      ease: "none",
+      stagger: 0.05,
+      scrollTrigger: {
+        trigger: "#journey_description",
+        start: "top 50%",
+        scrub: true,
+      },
+    });
+
+    gsap.to(".h-ruler", {
+      height: "100%",
+      ease: "none",
+      scrollTrigger: {
+        trigger: ".h-ruler-fade",
+        start: "top 50%",
+        end: "bottom 40%",
+        scrub: true,
+      },
+    });
+
+    document.querySelectorAll(".journey_item").forEach((item) => {
+      const splitYear = new SplitText(item.querySelector(".year"), {
+        type: "chars",
+      });
+      const splitDescription = new SplitText(
+        item.querySelector(".description"),
+        {
+          type: "words",
+        },
+      );
+
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: item,
+          start: "top 50%",
+          end: "bottom 50%",
+        },
+      });
+
+      tl.from(splitYear.chars, {
+        opacity: 0,
+        duration: 0.5,
+        transform: "scale(1.2 , 1.2)",
+        ease: "power1.out",
+        filter: "blur(10px)",
+        stagger: 0.05,
+      });
+
+      tl.from(splitDescription.words, {
+        opacity: 0,
+        duration: 0.3,
+        transform: "scale(1.2 , 1.2)",
+        ease: "power1.out",
+        filter: "blur(10px)",
+        stagger: 0.05,
+      });
+    });
+  }
+</script>

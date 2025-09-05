@@ -1,0 +1,94 @@
+---
+import SectionHeading from "@components/SectionHeading.astro";
+import { getMediaUrl } from "@utils/index";
+import { blocks } from "@api/blocks";
+import { teamMembers } from "@api/masters";
+
+const data = await blocks.getTeamSlider();
+const { docs } = await teamMembers.getAll();
+---
+
+<div class="container mx-auto lg:py-40 py-10">
+  <SectionHeading
+    class="pb-16 mb-12 border-b border-neutral-300  w-full text-start"
+    >{data.heading}</SectionHeading
+  >
+
+  <div id="people-carousel">
+    {
+      (data.items || []).map((el, index) => {
+        // Different height for each image
+        const desktopHeights = ['h-[500px]', 'h-[650px]', 'h-[700px]',];
+        const mobileHeights = ['h-[300px]', 'h-[380px]', 'h-[400px]', 'h-[350px]', 'h-[450px]', 'h-[320px]'];
+        
+        const desktopHeight = desktopHeights[index % desktopHeights.length];
+        const mobileHeight = mobileHeights[index % mobileHeights.length];
+        
+        return (
+          <div class="px-4 lg:px-8">
+            <img
+              src={getMediaUrl(el.image)}
+              alt={el.image.alt || el.name}
+              class={`${mobileHeight} lg:${desktopHeight} w-[calc(100vw-2rem)] lg:w-120 slider_item object-cover`}
+            />
+          </div>
+        );
+      })
+    }
+  </div>
+</div>
+
+<script>
+  import "flickity/css/flickity.css";
+  import Flickity from "flickity";
+  const flkty: any = new Flickity("#people-carousel", {
+    cellAlign: "left",
+    contain: true,
+    wrapAround: true,
+    pageDots: false,
+    prevNextButtons: false,
+    draggable: true,
+    freeScroll: true,
+    selectedAttraction: 0.01,
+    friction: 0.015,
+  });
+
+  let ticking = true;
+
+  function animate() {
+    if (ticking) {
+      flkty.x = (flkty.x - 1) % flkty.slideableWidth;
+      flkty.settle(flkty.x);
+    }
+    requestAnimationFrame(animate);
+  }
+
+  animate();
+
+  const carouselEl = document.getElementById("people-carousel");
+  carouselEl?.addEventListener("mouseenter", () => (ticking = false));
+  carouselEl?.addEventListener("mouseleave", () => (ticking = true));
+
+  const sliderItems: Element[] = [...document.querySelectorAll(".slider_item")];
+
+  const handleItemHover = (el: Event) => {
+    sliderItems
+      .filter((f) => f !== el.target)
+      .forEach((item) => {
+        item.classList.add("blur-[2px]");
+        // item.classList.add("grayscale");
+      });
+  };
+
+  const handleItemLeave = () => {
+    sliderItems.forEach((item) => {
+      item.classList.remove("blur-[2px]");
+      // item.classList.remove("grayscale");
+    });
+  };
+
+  sliderItems.forEach((item) => {
+    item.addEventListener("mouseenter", handleItemHover);
+    item.addEventListener("mouseleave", handleItemLeave);
+  });
+</script>

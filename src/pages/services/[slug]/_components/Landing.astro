@@ -1,0 +1,39 @@
+---
+import type { IService } from "@api/masters/types";
+import { getMediaUrl } from "@utils/index";
+import SectionHeading from "@components/SectionHeading.astro";
+
+interface Props {
+  data: IService;
+}
+
+const { data } = Astro.props as Props;
+---
+
+<div class="flex w-full relative">
+  <div class="container mx-auto flex flex-col relative z-10">
+    <div class="grid grid-cols-12 w-full lg:py-32 py-10 lg:gap-x-20">
+      <div class="lg:col-span-6 col-span-12 flex flex-col pt-20 ">
+        <SectionHeading class="whitespace-wrap">{data.title}</SectionHeading>
+       
+        <span class="lg:text-2xl text-base lg:mt-10 mt-5"
+          >{data.shortDescription}
+        </span>
+      </div>
+      <div class="lg:col-span-6 col-span-12 flex lg:mt-0 mt-10">
+        <video
+          src={getMediaUrl(data.video)}
+          alt={data.video.alt || data.title}
+          class="w-full lg:h-[850px] h-[400px] object-cover"
+          autoplay
+          muted
+          loop
+          playsinline
+        >
+          <source src={getMediaUrl(data.video)} type={data.video.mimeType} />
+        </video>
+      </div>  
+    </div>
+  </div>
+  <div class="absolute bottom-0 left-0 w-full lg:h-100 h-24 bg-dark"></div>
+</div>

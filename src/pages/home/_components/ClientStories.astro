@@ -1,0 +1,81 @@
+---
+import SectionHeading from "@components/SectionHeading.astro";
+import { blocks } from "@api/blocks";
+import { getMediaUrl } from "@utils/index";
+
+const data = await blocks.getClientStories();
+---
+
+<div class="flex w-full bg-dark text-white">
+  <div class="container mx-auto lg:py-40 py-10 flex flex-col">
+    <SectionHeading>{data.heading}</SectionHeading>
+    <div
+      class="flex w-full lg:mt-24 mt-10 lg:pb-16 pb-10 border-neutral-500 border-b-2 justify-center"
+    >
+      <span
+        class="lg:w-2/3 w-full lg:text-3xl text-base leading-relaxed"
+        id="client-stories-text"
+      >
+        {data.list.map((el) => <span>"{el.review}"</span>)}
+      </span>
+    </div>
+    <div class="flex w-full justify-center  lg:py-16 py-10">
+      <div class="lg:w-[512px] w-full" id="client-stories-carousel">
+        {
+          data.list.map((el) => (
+            <div class="flex lg:gap-x-10 gap-x-5 items-end w-full">
+              <img
+                loading="lazy"
+                src={getMediaUrl(el.authorImage)}
+                alt={el.authorImage.alt || el.author}
+                class="lg:w-48 lg:h-64 w-32 h-40 object-cover"
+              />
+              <div class="flex flex-col items-start">
+                <img
+                  loading="lazy"
+                  src={getMediaUrl(el.logo)}
+                  alt={el.logo.alt || el.logo.filename}
+                  class="w-auto lg:h-8 h-6"
+                />
+                <span class="lg:text-2xl text-lg lg:mt-5 mt-3">
+                  {el.author},
+                </span>
+                <span class="lg:text-neutral-500 text-neutral-400 mt-1 lg:text-base text-sm">
+                  {el.authorDesignation}
+                </span>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  import "flickity/css/flickity.css";
+  import Flickity from "flickity";
+
+  const textFlkty = new Flickity("#client-stories-text", {
+    cellAlign: "center",
+    pageDots: false,
+    prevNextButtons: false,
+    wrapAround: true,
+    draggable: false,
+    freeScroll: false,
+  });
+
+  new Flickity("#client-stories-carousel", {
+    cellAlign: "center",
+    on: {
+      change: (i) => {
+        textFlkty.select(i);
+      },
+    },
+    autoPlay: 3000,
+    wrapAround: true,
+    draggable: true,
+    freeScroll: false,
+    pageDots: false,
+  });
+</script>

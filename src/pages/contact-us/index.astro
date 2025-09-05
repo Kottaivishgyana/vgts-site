@@ -1,0 +1,32 @@
+---
+import MainLayout from "@layouts/MainLayout/index.astro";
+import { getContactPage } from "@api/pages";
+import { blocks } from "@api/blocks";
+import Form from "./_components/Form.astro";
+import Location from "./_components/Location.astro";
+import Faq from "./_components/Faq.astro";
+import Followus from "./_components/Followus.astro";
+import CTABanner from "@components/CTABanner.astro";
+const data = await getContactPage();
+const faqData = await blocks.getFAQ();
+// const { title = "Contact" } = Astro.props;
+---
+
+<MainLayout
+  title={data.SEO.title}
+  description={data.SEO.description}
+>
+<Form data={data.landing} />
+<Location data={data.address} />
+<Faq data={faqData} />
+<Followus data={data.social} />
+<CTABanner />
+</MainLayout>
+
+ 
+  
+  
+
+
+
+

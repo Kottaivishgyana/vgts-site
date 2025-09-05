@@ -1,0 +1,19 @@
+---
+import type {ICareerTeamReviewSection} from "@api/pages/types";
+import { getMediaUrl } from "@utils/index";
+
+interface Props{
+  data:ICareerTeamReviewSection
+}
+
+const {data}=Astro.props as Props;
+
+---
+<!-- Team image full width -->
+  <section>
+    <img
+      src={getMediaUrl(data.image)}
+      alt={data.image.alt || "Celebration setup"}
+      class="w-full h-[600px] object-cover"
+    />
+  </section>

@@ -1,0 +1,143 @@
+---
+import type { IWork } from "@api/masters/types";
+import { getMediaUrl } from "@utils/index";
+
+interface Props {
+  data: IWork[];
+}
+
+const { data } = Astro.props as Props;
+---
+
+<div class="flex w-full bg-dark text-white">
+  <div id="service-case-study-carousel" class="w-full">
+    {
+      data.map((el, i) => (
+        <div class="flex relative w-full lg:w-1/2 h-screen">
+          <video
+            preload="none"
+            data-id={i}
+            playsinline
+            class="w-full h-full object-cover service_case_study_video_sm"
+            muted
+            loop
+          >
+            <source src={getMediaUrl(el.video)} type={el.video?.mimeType} />
+            Your browser does not support the video tag.
+          </video>
+          <div class="absolute pointer-events-none top-0 left-0 bg-black/30 w-full h-full flex items-end">
+            <div class="flex p-5 lg:p-10 w-full h-full flex-col justify-between">
+              <div class="flex gap-x-2 lg:gap-x-3 w-full justify-end">
+                {el.tags.map((ell) => (
+                  <span class="py-1 px-3 lg:px-6 border rounded-full border-white text-white text-sm lg:text-lg">
+                    {ell.tag}
+                  </span>
+                ))}
+              </div>
+              <div class="flex flex-col">
+                <span class="text-white text-2xl lg:text-4xl leading-normal">
+                  {el.shortDescription}
+                </span>
+                <h2 class="text-neutral-400 text-2xl lg:text-4xl mt-3 lg:mt-5">{el.name}</h2>
+              </div>
+            </div>
+          </div>
+        </div>
+      ))
+    }
+  </div>
+</div>
+
+<script>
+  import "flickity/css/flickity.css";
+  import Flickity from "flickity";
+
+  const videos = document.querySelectorAll(
+    ".service_case_study_video_sm",
+  ) as NodeListOf<HTMLVideoElement>;
+
+  // Function to get cells per page based on screen size
+  const getCellsPerPage = () => {
+    return window.innerWidth >= 1024 ? 2 : 1; // lg breakpoint is 1024px
+  };
+
+  let flickityInstance = new Flickity("#service-case-study-carousel", {
+    cellAlign: "left",
+    pageDots: false,
+    draggable: true,
+    groupCells: getCellsPerPage(),
+    on: {
+      ready: () => {
+        const initialVideo = document.querySelector(
+          ".service_case_study_video_sm[data-id='0']",
+        ) as HTMLVideoElement;
+        initialVideo?.play();
+        
+        // On large screens, also play the second video
+        if (getCellsPerPage() === 2) {
+          const secondVideo = document.querySelector(
+            ".service_case_study_video_sm[data-id='1']",
+          ) as HTMLVideoElement;
+          secondVideo?.play();
+        }
+      },
+      change: (i) => {
+        videos.forEach((v) => v?.pause());
+
+        // Play videos based on current slide and screen size
+        const cellsPerPage = getCellsPerPage();
+        const startIndex = i * cellsPerPage;
+        
+        for (let j = 0; j < cellsPerPage; j++) {
+          const videoIndex = startIndex + j;
+          const video = document.querySelector(
+            `.service_case_study_video_sm[data-id='${videoIndex}']`,
+          ) as HTMLVideoElement;
+          if (video) video.play();
+        }
+      },
+    },
+  });
+
+  // Handle resize to update cells per page
+  window.addEventListener('resize', () => {
+    const newCellsPerPage = getCellsPerPage();
+    if (flickityInstance.options.groupCells !== newCellsPerPage) {
+      flickityInstance.destroy();
+      flickityInstance = new Flickity("#service-case-study-carousel", {
+        cellAlign: "left",
+        pageDots: false,
+        draggable: true,
+        groupCells: newCellsPerPage,
+        on: {
+          ready: () => {
+            const initialVideo = document.querySelector(
+              ".service_case_study_video_sm[data-id='0']",
+            ) as HTMLVideoElement;
+            initialVideo?.play();
+            
+            if (newCellsPerPage === 2) {
+              const secondVideo = document.querySelector(
+                ".service_case_study_video_sm[data-id='1']",
+              ) as HTMLVideoElement;
+              secondVideo?.play();
+            }
+          },
+          change: (i) => {
+            videos.forEach((v) => v?.pause());
+
+            const startIndex = i * newCellsPerPage;
+            
+            for (let j = 0; j < newCellsPerPage; j++) {
+              const videoIndex = startIndex + j;
+              const video = document.querySelector(
+                `.service_case_study_video_sm[data-id='${videoIndex}']`,
+              ) as HTMLVideoElement;
+              if (video) video.play();
+            }
+          },
+        },
+      });
+    }
+  });
+</script>
